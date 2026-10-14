@@ -1,0 +1,20 @@
+<!-- @dsCard group="Actions" height=250 subtitle="Primary, secondary, quiet, danger" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label,sig){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0';if(sig)c.setAttribute('data-sig',sig);c.appendChild(node);if(label)c.appendChild(lab(label));r.appendChild(c);return c;}
+var HUES=['teal','green','purple','amber','orange','pink'];
+
+cell(B.Button({label:'Save changes',variant:'primary'}),'primary');
+cell(B.Button({label:'Cancel'}),'secondary');
+cell(B.Button({label:'Learn more',variant:'quiet',icon:'arrow-right'}),'quiet');
+cell(B.Button({label:'Delete backup',variant:'danger',icon:'alert'}),'danger');
+cell(B.Button({label:'Unavailable',disabled:true}),'disabled');
+cell(B.Button({label:'Open',variant:'primary',size:'sm',href:'#'}),'small link');
+cell(B.Button({icon:'terminal',iconOnly:true,ariaLabel:'Open terminal'}),'icon only');
+HUES.forEach(function(h){cell(B.Button({label:h,variant:'primary'}),'primary on '+h,h);});
+
+})();
+</script>

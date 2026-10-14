@@ -1,0 +1,21 @@
+<!-- @dsCard group="Surfaces" height=420 subtitle="The one thing that stands apart" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label,sig){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0';if(sig)c.setAttribute('data-sig',sig);c.appendChild(node);if(label)c.appendChild(lab(label));r.appendChild(c);return c;}
+var HUES=['teal','green','purple','amber','orange','pink'];
+
+r.style.display='grid';r.style.gridTemplateColumns='repeat(auto-fit,minmax(260px,1fr))';r.style.alignItems='start';
+function p(role,title,text){var n=B.Panel({role:role,title:title},text);r.appendChild(n);}
+r.appendChild(B.Panel({title:'Signature panel'},'Uses the site signature: teal on this site.'));
+p('green','Backup finished','12 services copied to the NAS at 03:10.');
+p('amber','Needs attention','3 services have updates waiting.');
+p('orange','nas is down','Last seen 14 minutes ago.');
+p('red','Delete this site','This cannot be undone.');
+p('purple','Section 02','Counts and numbers live here.');
+p('pink','jordan signature','Rule and strip use pink; text uses pink-text.');
+
+})();
+</script>

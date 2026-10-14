@@ -1,0 +1,20 @@
+<!-- @dsCard group="Data" height=300 subtitle="Hairline list of services" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label,sig){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0';if(sig)c.setAttribute('data-sig',sig);c.appendChild(node);if(label)c.appendChild(lab(label));r.appendChild(c);return c;}
+var HUES=['teal','green','purple','amber','orange','pink'];
+
+r.style.display='block';
+r.appendChild(B.Rows({rows:[
+ {name:'Home Assistant',host:'ha.bridgewater.digital',state:'private',tile:true,href:'#'},
+ {name:'Plants',host:'plants.bridgewater.digital',state:'public',count:42,tile:true,href:'#'},
+ {name:'Audiobooks',host:'audio.bridgewater.digital',state:'attention',stateLabel:'3 updates',count:118,tile:true,href:'#'},
+ {name:'NAS',host:'nas.bridgewater.digital',state:'down',tile:true,href:'#'},
+ {name:'Backups',host:'backup.bridgewater.digital',state:'off',tile:true}
+]}));
+
+})();
+</script>

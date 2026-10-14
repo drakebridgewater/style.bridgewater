@@ -1,0 +1,22 @@
+<!-- @dsCard group="Forms" height=560 subtitle="Input, select, textarea, checkbox" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label,sig){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0';if(sig)c.setAttribute('data-sig',sig);c.appendChild(node);if(label)c.appendChild(lab(label));r.appendChild(c);return c;}
+var HUES=['teal','green','purple','amber','orange','pink'];
+
+r.style.display='grid';r.style.gridTemplateColumns='repeat(auto-fit,minmax(240px,1fr))';r.style.alignItems='start';
+function add(f){r.appendChild(f);}
+add(B.Field({label:'Display name',value:'Drake',hint:'Shown next to your prompt.'}));
+add(B.Field({label:'Hostname',value:'nas.bridgewater.digital',mono:true}));
+add(B.Field({label:'Visibility',type:'select',options:['Private','Public'],value:'Private'}));
+add(B.Field({label:'Port',value:'80a',error:'Use digits only, for example 8080.',mono:true}));
+add(B.Field({label:'Notes',type:'textarea',value:'Backs up nightly.'}));
+add(B.Field({label:'Locked',value:'read only',disabled:true}));
+add(B.Field({type:'checkbox',label:'Make this service public',hint:'Anyone with the link can open it.',checked:true}));
+add(B.Field({type:'checkbox',label:'Email me when it is down'}));
+
+})();
+</script>

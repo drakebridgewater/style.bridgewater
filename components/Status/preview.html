@@ -1,0 +1,15 @@
+<!-- @dsCard group="Data" height=170 subtitle="Dot and mono word, one role each" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label,sig){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0';if(sig)c.setAttribute('data-sig',sig);c.appendChild(node);if(label)c.appendChild(lab(label));r.appendChild(c);return c;}
+var HUES=['teal','green','purple','amber','orange','pink'];
+
+['public','ok','private','attention','down','off'].forEach(function(s){cell(B.Status({state:s}),null);});
+cell(B.Status({state:'down',label:'down for 14 min'}),null);
+cell(B.Status({state:'attention',label:'3 updates'}),null);
+
+})();
+</script>

@@ -1,0 +1,55 @@
+/** Bridgewater: JS components for the *.bridgewater.digital sites. Every factory returns a DOM node. */
+type Sig = 'teal' | 'green' | 'purple' | 'amber' | 'orange' | 'pink';
+type Children = Node | string | number | null | undefined | false | Children[];
+type PathSeg = string | { label: string; href?: string };
+
+export interface MarkProps { size?: number; simple?: boolean; title?: string }
+export interface WordmarkProps { height?: number; mark?: boolean; href?: string }
+export interface PromptProps { user?: string; host?: string; path?: string | PathSeg[] }
+export interface HeaderProps extends PromptProps { home?: string; themeToggle?: boolean }
+export interface ButtonProps {
+  label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';
+  icon?: string; iconOnly?: boolean; ariaLabel?: string; href?: string; disabled?: boolean;
+  type?: 'button' | 'submit' | 'reset'; pressed?: boolean; onClick?: (e: MouseEvent) => void;
+}
+export interface StatusProps { state?: 'public' | 'ok' | 'private' | 'attention' | 'down' | 'off'; label?: string }
+export interface CountProps { value?: number | string }
+export interface FieldProps {
+  label?: string; type?: 'text' | 'email' | 'password' | 'url' | 'number' | 'select' | 'textarea' | 'checkbox';
+  id?: string; name?: string; value?: string | number; placeholder?: string; options?: (string | { value: string; label: string })[];
+  hint?: string; error?: string; mono?: boolean; disabled?: boolean; checked?: boolean; rows?: number;
+  autocomplete?: string; onInput?: (e: Event) => void;
+}
+export interface PanelProps { role?: Sig | 'red'; title?: string }
+export interface RowItem { name: string; host?: string; state?: StatusProps['state']; stateLabel?: string; count?: number | string; href?: string; tile?: boolean; icon?: string }
+export interface RowsProps { rows: RowItem[] }
+export interface AppTileProps { name?: string; icon?: string }
+export interface IconProps { name: string; size?: number; title?: string }
+export interface ThemeToggleProps { size?: 'sm' }
+export interface SkylineProps { title?: string }
+export interface InitOptions { sig?: Sig; theme?: 'light' | 'dark' }
+
+export interface BridgewaterNamespace {
+  version: string; icons: string[];
+  Mark(p?: MarkProps): SVGSVGElement;
+  Wordmark(p?: WordmarkProps): HTMLElement;
+  Strip(): HTMLElement;
+  Prompt(p?: PromptProps): HTMLElement;
+  Header(p?: HeaderProps): HTMLElement;
+  Button(p?: ButtonProps, children?: Children): HTMLElement;
+  Status(p?: StatusProps): HTMLElement;
+  Count(p?: CountProps): HTMLElement;
+  Field(p?: FieldProps): HTMLElement & { control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement };
+  Panel(p?: PanelProps, children?: Children): HTMLElement;
+  Rows(p: RowsProps): HTMLElement;
+  AppTile(p?: AppTileProps): HTMLElement;
+  Icon(p: IconProps): SVGSVGElement;
+  ThemeToggle(p?: ThemeToggleProps): HTMLElement;
+  Skyline(p?: SkylineProps): SVGSVGElement;
+  theme: { get(): 'light' | 'dark'; set(t: 'light' | 'dark', persist?: boolean): void; toggle(): 'light' | 'dark' };
+  /** Sets data-sig, and data-theme from storage or prefers-color-scheme when html has none. */
+  init(opts?: InitOptions): HTMLElement;
+  /** Appends node to a selector or element and returns it. */
+  mount<T extends Node>(target: string | Element, node: T): T;
+}
+declare global { interface Window { Bridgewater: BridgewaterNamespace } }
