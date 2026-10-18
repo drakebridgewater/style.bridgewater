@@ -36,7 +36,7 @@ export interface HeaderProps extends PromptProps {
   account?: NavAccount;
   /** Signed out: where Sign in goes. */
   signIn?: string;
-  /** Extra controls between the links and the account, such as an apps button. Hidden below 720px. */
+  /** Extra controls between the links and the account, such as an apps button. Hidden below 900px. */
   actions?: Node[];
 }
 export interface ButtonProps {

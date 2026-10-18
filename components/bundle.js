@@ -342,12 +342,12 @@
   }
 
   /* ---------- Nav: the site menu and account, in the header bar ---------- */
-  /* At 720px and up: inline links, then the account dropdown (or Sign in). Below 720px all
+  /* At 900px and up: inline links, then the account dropdown (or Sign in). Below 900px all
      of it, links and account, folds into one "Menu" dropdown, so the bar stays one row.
      items: [{ label, href, current, children: [{ label, href, current }] }]
      account: { label, name, detail, items: [{ label, href }] } when signed in
      signIn: href when signed out
-     actions: nodes shown between the links and the account at 720px and up (an apps button) */
+     actions: nodes shown between the links and the account at 900px and up (an apps button) */
   function navLink(it, cls) {
     return h("a", { "class": cls || null, href: it.href, "aria-current": it.current ? "page" : null }, it.label);
   }
