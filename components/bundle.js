@@ -341,6 +341,37 @@
     return btn;
   }
 
+  /* ---------- Nav: the site menu, in the header bar ---------- */
+  /* Inline links at 720px and up; below that one "Menu" button with a dropdown.
+     Items are { label, href, current, children: [{ label, href }] }. */
+  function navLink(it, cls) {
+    return h("a", { "class": cls || null, href: it.href, "aria-current": it.current ? "page" : null }, it.label);
+  }
+  function Nav(p) {
+    p = p || {};
+    var items = p.items || [];
+    var nav = h("nav", { "class": "bw-nav", "aria-label": p.label || "Site" });
+    var inline = nav.appendChild(h("ul", { "class": "bw-nav__inline", role: "list" }));
+    items.forEach(function (it) {
+      var li = inline.appendChild(h("li"));
+      if (it.children && it.children.length) {
+        var sub = li.appendChild(h("details", { "class": "bw-nav__sub" }, [h("summary", null, it.label)]));
+        var panel = sub.appendChild(h("ul", { "class": "bw-nav__panel", role: "list" }));
+        if (it.href) panel.appendChild(h("li", null, navLink(it)));
+        it.children.forEach(function (c) { panel.appendChild(h("li", null, navLink(c))); });
+      } else li.appendChild(navLink(it));
+    });
+    var drop = nav.appendChild(h("details", { "class": "bw-nav__drop" }, [h("summary", { "class": "bw-btn bw-btn--secondary" }, "Menu")]));
+    var list = drop.appendChild(h("ul", { "class": "bw-nav__panel", role: "list" }));
+    items.forEach(function (it) {
+      var li = list.appendChild(h("li", null, it.href ? navLink(it) : h("span", { "class": "bw-nav__group" }, it.label)));
+      if (it.children && it.children.length) {
+        var kids = li.appendChild(h("ul", { "class": "bw-nav__children", role: "list" }));
+        it.children.forEach(function (c) { kids.appendChild(h("li", null, navLink(c))); });
+      }
+    });
+    return nav;
+  }
   /* ---------- Header ---------- */
   function Header(p) {
     p = p || {};
@@ -348,6 +379,7 @@
     head.appendChild(Strip());
     var bar = h("div", { "class": "bw-container bw-header__bar" });
     bar.appendChild(Wordmark({ href: p.home || "/" }));
+    if (p.nav && p.nav.length) bar.appendChild(Nav({ items: p.nav, label: p.navLabel }));
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
     head.appendChild(bar);
     head.appendChild(h("div", { "class": "bw-header__rule" }));

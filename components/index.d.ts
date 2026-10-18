@@ -26,7 +26,12 @@ export interface PromptProps {
   host?: string;
   path?: string | PathSeg[];
 }
-export interface HeaderProps extends PromptProps { home?: string; themeToggle?: boolean }
+export interface NavItem { label: string; href?: string; current?: boolean; children?: { label: string; href: string }[] }
+export interface HeaderProps extends PromptProps {
+  home?: string; themeToggle?: boolean;
+  /** Site menu in the bar after the wordmark: inline links at 720px and up, a "Menu" dropdown below. */
+  nav?: NavItem[]; navLabel?: string;
+}
 export interface ButtonProps {
   label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';
   icon?: string; iconOnly?: boolean; ariaLabel?: string; href?: string; disabled?: boolean;
