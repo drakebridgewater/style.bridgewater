@@ -16,7 +16,16 @@ export interface AuthOptions {
 export type AuthState = 'signed-in' | 'signed-out' | 'unknown';
 export interface WhoamiResult { state: AuthState; user: string }
 export interface WhoamiProps extends AuthOptions { host?: string; signIn?: string; signOut?: string; onResolve?: (r: WhoamiResult) => void }
-export interface PromptProps { user?: string; auth?: AuthOptions; host?: string; path?: string | PathSeg[] }
+export interface PromptProps {
+  user?: string; auth?: AuthOptions;
+  /** Where the user name links: the person's home. Default https://social.bridgewater.digital; pass null for plain text. */
+  userHref?: string | null;
+  /** The current app, shown after the @ and linked to its homepage. A string links to "/". Replaces host. */
+  app?: string | { label: string; href?: string };
+  /** Shown after the @ when there is no app. Default omega. */
+  host?: string;
+  path?: string | PathSeg[];
+}
 export interface HeaderProps extends PromptProps { home?: string; themeToggle?: boolean }
 export interface ButtonProps {
   label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';

@@ -49,7 +49,7 @@ Each hue is a role, the same on every site. A color that carries no meaning is `
 ## The header: strip, wordmark, prompt
 
 - Every page starts with the strip (`Strip`, `strip-height`), then the wordmark, then an `ink` rule (`rule` weight).
-- The prompt line (`Prompt`) says where you are and who you are: `user@omega:~/place`. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in; `omega` is the host; the path after the colon is the breadcrumb, in the signature color, each segment a link except the last.
+- The prompt line (`Prompt`) says who you are, which app you are in and where: `user@app:~/place`. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in. The user links home to the family hub (`social.bridgewater.digital`); `app` is the current app's short name and links to its homepage (without one the slot shows the host, `omega`); the path after the colon is the breadcrumb within the app, in the signature color, each segment a link except the last.
 - Every site has one signature hue, set once with `Bridgewater.init({ sig: 'teal' })` or `<html data-sig="teal">`. It colors the strip, the wordmark dot, the prompt path, panels and the primary button. This site, the root `bridgewater.digital`, is `teal`; jordan sites are `pink`; audible is `amber`.
 
 ## Dark theme
@@ -76,7 +76,7 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
   const { Strip, Wordmark, Prompt, Panel, Rows, Status, Button, mount } = Bridgewater;
   mount(document.body, Strip());
   mount(document.body, Wordmark());
-  mount(document.body, Prompt({ user: 'drake', path: [{ label: '~', href: '/' }, 'place'] }));
+  mount(document.body, Prompt({ user: 'drake', app: 'plants', path: [{ label: '~', href: '/' }, 'place'] }));
 </script>
 ```
 
