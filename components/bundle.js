@@ -117,13 +117,18 @@
     }
     return path.map(function (seg) { return typeof seg === "string" ? { label: seg } : seg; });
   }
+  var HOME = "https://social.bridgewater.digital";
   function Prompt(p) {
     p = p || {};
     var nav = h("nav", { "class": "bw-prompt", "aria-label": "You are here" });
-    var user = nav.appendChild(h("span", { "class": "bw-prompt__user" }, p.auth ? "…" : (p.user || "you")));
+    /* user links to the person's home (the family hub); the app links to its own homepage */
+    var userHref = p.userHref === undefined ? HOME : p.userHref;
+    var user = nav.appendChild(h(userHref ? "a" : "span", { "class": "bw-prompt__user", href: userHref || null, title: userHref ? "Home" : null }, p.auth ? "…" : (p.user || "you")));
     if (p.auth) whoami(p.auth).then(function (r) { user.textContent = r.user; });
     nav.appendChild(h("span", { "class": "bw-prompt__sep" }, "@"));
-    nav.appendChild(h("span", { "class": "bw-prompt__host" }, p.host || "omega"));
+    var app = typeof p.app === "string" ? { label: p.app, href: "/" } : p.app;
+    if (app) nav.appendChild(h(app.href ? "a" : "span", { "class": "bw-prompt__host", href: app.href || null, title: app.href ? app.label + " home" : null }, app.label));
+    else nav.appendChild(h("span", { "class": "bw-prompt__host" }, p.host || "omega"));
     nav.appendChild(h("span", { "class": "bw-prompt__sep" }, ":"));
     var path = normPath(p.path);
     for (var i = 0; i < path.length; i++) {
@@ -346,7 +351,7 @@
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
     head.appendChild(bar);
     head.appendChild(h("div", { "class": "bw-header__rule" }));
-    head.appendChild(h("div", { "class": "bw-container bw-header__where" }, Prompt({ user: p.user, auth: p.auth, host: p.host, path: p.path })));
+    head.appendChild(h("div", { "class": "bw-container bw-header__where" }, Prompt({ user: p.user, auth: p.auth, host: p.host, app: p.app, userHref: p.userHref, path: p.path })));
     return head;
   }
 

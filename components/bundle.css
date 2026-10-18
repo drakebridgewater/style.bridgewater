@@ -66,8 +66,8 @@ img { max-width: 100%; }
 .bw-prompt__host { color: var(--comment); }
 .bw-prompt__sep { color: var(--comment); }
 .bw-prompt__seg { color: var(--sig); }
-.bw-prompt a.bw-prompt__seg { text-decoration: none; }
-.bw-prompt a.bw-prompt__seg:hover { text-decoration: underline; text-decoration-thickness: var(--hairline); text-underline-offset: 3px; }
+.bw-prompt a.bw-prompt__seg, .bw-prompt a.bw-prompt__user, .bw-prompt a.bw-prompt__host { text-decoration: none; }
+.bw-prompt a.bw-prompt__seg:hover, .bw-prompt a.bw-prompt__user:hover, .bw-prompt a.bw-prompt__host:hover { text-decoration: underline; text-decoration-thickness: var(--hairline); text-underline-offset: 3px; }
 
 /* ---------- whoami ---------- */
 .bw-whoami { display: inline-flex; align-items: center; gap: 0; font: 500 14px/22px var(--font-mono); color: var(--comment); white-space: nowrap; }
