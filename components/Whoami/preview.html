@@ -1,0 +1,18 @@
+<!-- @dsCard group="Navigation" height=230 subtitle="drake@omega, you@omega, nobody@omega" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-end"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label,sig){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0';if(sig)c.setAttribute('data-sig',sig);c.appendChild(node);if(label)c.appendChild(lab(label));r.appendChild(c);return c;}
+function stub(body,status){return 'data:application/json,'+encodeURIComponent(JSON.stringify(body))+'#'+status;}
+var f=window.fetch;window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('#401')>0)return Promise.resolve(new Response('',{status:401}));return f(u,o);};
+
+r.style.flexDirection='column';r.style.alignItems='flex-start';
+cell(B.Whoami({user:'drake',signOut:'#'}),'signed in');
+cell(B.Whoami({source:stub({},401),signIn:'#'}),'signed out');
+cell(B.Whoami({}),'site without sign-in');
+cell(B.Whoami({source:stub({preferred_username:'jordan'},200)}),'from userinfo','pink');
+
+})();
+</script>

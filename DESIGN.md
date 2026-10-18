@@ -22,7 +22,7 @@ A reader who lands on a sibling site should know which one in a glance and know 
 
 ## The prompt line
 
-`user@eopsin:~/place` is a breadcrumb and a who-am-I in one line, and it suits an audience of self-hosters. It also gives every page one predictable place for the signed-in user.
+`user@omega:~/place` is a breadcrumb and a who-am-I in one line, and it suits an audience of self-hosters. It also gives every page one predictable place for the signed-in user.
 
 ## Dark is its own theme
 

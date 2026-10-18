@@ -5,7 +5,18 @@ type PathSeg = string | { label: string; href?: string };
 
 export interface MarkProps { size?: number; simple?: boolean; title?: string }
 export interface WordmarkProps { height?: number; mark?: boolean; href?: string }
-export interface PromptProps { user?: string; host?: string; path?: string | PathSeg[] }
+export interface AuthOptions {
+  /** A fixed signed-in user; skips the request. */
+  user?: string;
+  /** A same-origin JSON endpoint for the current user, e.g. '/oauth2/userinfo'. Omit on sites without sign-in. */
+  source?: string;
+  /** Reads the username from the response body; return false for signed out. */
+  pick?: (body: any) => string | false | null | undefined;
+}
+export type AuthState = 'signed-in' | 'signed-out' | 'unknown';
+export interface WhoamiResult { state: AuthState; user: string }
+export interface WhoamiProps extends AuthOptions { host?: string; signIn?: string; signOut?: string; onResolve?: (r: WhoamiResult) => void }
+export interface PromptProps { user?: string; auth?: AuthOptions; host?: string; path?: string | PathSeg[] }
 export interface HeaderProps extends PromptProps { home?: string; themeToggle?: boolean }
 export interface ButtonProps {
   label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';
@@ -35,6 +46,8 @@ export interface BridgewaterNamespace {
   Wordmark(p?: WordmarkProps): HTMLElement;
   Strip(): HTMLElement;
   Prompt(p?: PromptProps): HTMLElement;
+  /** user@omega with a state dot, filled in once the user is known. */
+  Whoami(p?: WhoamiProps): HTMLElement;
   Header(p?: HeaderProps): HTMLElement;
   Button(p?: ButtonProps, children?: Children): HTMLElement;
   Status(p?: StatusProps): HTMLElement;
@@ -47,6 +60,8 @@ export interface BridgewaterNamespace {
   ThemeToggle(p?: ThemeToggleProps): HTMLElement;
   Skyline(p?: SkylineProps): SVGSVGElement;
   theme: { get(): 'light' | 'dark'; set(t: 'light' | 'dark', persist?: boolean): void; toggle(): 'light' | 'dark' };
+  /** Resolves the current user: signed-in → name, signed-out → 'you', no sign-in → 'nobody'. */
+  whoami(p?: AuthOptions): Promise<WhoamiResult>;
   /** Sets data-sig, and data-theme from storage or prefers-color-scheme when html has none. */
   init(opts?: InitOptions): HTMLElement;
   /** Appends node to a selector or element and returns it. */
