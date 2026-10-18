@@ -26,11 +26,18 @@ export interface PromptProps {
   host?: string;
   path?: string | PathSeg[];
 }
-export interface NavItem { label: string; href?: string; current?: boolean; children?: { label: string; href: string }[] }
+export interface NavItem { label: string; href?: string; current?: boolean; children?: { label: string; href: string; current?: boolean }[] }
+export interface NavAccount { label: string; name?: string; detail?: string; items: { label: string; href: string }[] }
 export interface HeaderProps extends PromptProps {
   home?: string; themeToggle?: boolean;
-  /** Site menu in the bar after the wordmark: inline links at 720px and up, a "Menu" dropdown below. */
+  /** Site menu in the bar after the wordmark. */
   nav?: NavItem[]; navLabel?: string;
+  /** Signed in: the account dropdown (label is usually the first name). */
+  account?: NavAccount;
+  /** Signed out: where Sign in goes. */
+  signIn?: string;
+  /** Extra controls between the links and the account, such as an apps button. Hidden below 720px. */
+  actions?: Node[];
 }
 export interface ButtonProps {
   label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';

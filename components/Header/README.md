@@ -1,7 +1,11 @@
-The page header: signature strip, then the bar (wordmark, site menu, theme toggle), an `ink` rule, then the prompt line.
+The page header, and the only one on the page: signature strip, then the bar (wordmark, site menu, actions, account, theme toggle), an `ink` rule, then the prompt line.
 
-Provide `user` or `auth`, `app`, `userHref`, `host`, `path` (as for `Prompt`), `nav` (the site menu: `{ label, href, current, children }` items), `home` (the wordmark's link, default `/`) and `themeToggle` (default true). It returns a `header` element; place it first in `body`.
+Provide `user` or `auth`, `app`, `userHref`, `host`, `path` (as for `Prompt`); `nav` (the site menu: `{ label, href, current, children }` items); `account` (`{ label, name, detail, items }` when signed in) or `signIn` (an href when signed out); `actions` (extra controls such as an apps button); `home` (the wordmark's link, default `/`) and `themeToggle` (default true). It returns a `header` element; place it first in `body`.
 
-- One header per page, always in this order. Do not add a second navigation bar above it.
-- Site-wide navigation lives in the bar, right of the wordmark and before the theme toggle: plain links in `ink`, the current page on `sig-tint` in `sig`, a hover ground of `panel`. Below 720px it folds into one `Menu` button with a dropdown. An item with children opens a dropdown of its own.
+- One header per page, always in this order. Everything that acts on the whole site lives in the bar: the menu, an apps button, the account and the theme toggle. Do not add a second row of controls or a second navigation bar.
+- The row under the `ink` rule holds the prompt line and nothing else.
+- Site links are plain links in `ink`; the current page is `sig` on `sig-tint`, hover is `panel`. An item with children opens a dropdown of its own.
+- The account is a secondary button with the person's first name; its dropdown starts with their full name and a mono detail (email or username), then the account links. Signed out, it is a `Sign in` button.
+- Below 720px the bar is wordmark, `Menu` and theme toggle. The links and the account links fold into that one dropdown, the account under a hairline. `actions` are hidden there, so give anything in them another route (a menu entry or a tab).
+- Every dropdown closes on a click outside it or on Escape, and opening one closes the others. `Header` and `Bridgewater.init()` wire this for any `details` inside `.bw-header`; a server-rendered header needs the same few lines of script.
 - Keep the menu to a handful of top-level destinations; the prompt line is the breadcrumb, not the menu.

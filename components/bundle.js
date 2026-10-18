@@ -341,15 +341,19 @@
     return btn;
   }
 
-  /* ---------- Nav: the site menu, in the header bar ---------- */
-  /* Inline links at 720px and up; below that one "Menu" button with a dropdown.
-     Items are { label, href, current, children: [{ label, href }] }. */
+  /* ---------- Nav: the site menu and account, in the header bar ---------- */
+  /* At 720px and up: inline links, then the account dropdown (or Sign in). Below 720px all
+     of it, links and account, folds into one "Menu" dropdown, so the bar stays one row.
+     items: [{ label, href, current, children: [{ label, href, current }] }]
+     account: { label, name, detail, items: [{ label, href }] } when signed in
+     signIn: href when signed out
+     actions: nodes shown between the links and the account at 720px and up (an apps button) */
   function navLink(it, cls) {
     return h("a", { "class": cls || null, href: it.href, "aria-current": it.current ? "page" : null }, it.label);
   }
   function Nav(p) {
     p = p || {};
-    var items = p.items || [];
+    var items = p.items || [], acct = p.account;
     var nav = h("nav", { "class": "bw-nav", "aria-label": p.label || "Site" });
     var inline = nav.appendChild(h("ul", { "class": "bw-nav__inline", role: "list" }));
     items.forEach(function (it) {
@@ -361,6 +365,16 @@
         it.children.forEach(function (c) { panel.appendChild(h("li", null, navLink(c))); });
       } else li.appendChild(navLink(it));
     });
+    if (p.actions) nav.appendChild(h("div", { "class": "bw-nav__actions" }, p.actions));
+    if (acct) {
+      var who = acct.name || acct.detail ? h("p", { "class": "bw-nav__who" }, [h("strong", null, acct.name || acct.label), acct.detail ? h("span", null, acct.detail) : null]) : null;
+      var ad = nav.appendChild(h("details", { "class": "bw-nav__account" }, [h("summary", { "class": "bw-btn bw-btn--secondary" }, acct.label)]));
+      var ap = ad.appendChild(h("div", { "class": "bw-nav__panel" }, who));
+      (acct.items || []).forEach(function (it) { ap.appendChild(navLink(it)); });
+    } else if (p.signIn) {
+      nav.appendChild(h("a", { "class": "bw-btn bw-btn--secondary bw-nav__signin", href: p.signIn }, "Sign in"));
+    }
+    if (!items.length && !acct && !p.signIn) return nav;
     var drop = nav.appendChild(h("details", { "class": "bw-nav__drop" }, [h("summary", { "class": "bw-btn bw-btn--secondary" }, "Menu")]));
     var list = drop.appendChild(h("ul", { "class": "bw-nav__panel", role: "list" }));
     items.forEach(function (it) {
@@ -370,7 +384,38 @@
         it.children.forEach(function (c) { kids.appendChild(h("li", null, navLink(c))); });
       }
     });
+    if (acct) {
+      var sec = list.appendChild(h("li", { "class": "bw-nav__section" }, [h("span", { "class": "bw-nav__group" }, acct.name || acct.label)]));
+      var ul = sec.appendChild(h("ul", { "class": "bw-nav__children", role: "list" }));
+      (acct.items || []).forEach(function (it) { ul.appendChild(h("li", null, navLink(it))); });
+    } else if (p.signIn) {
+      list.appendChild(h("li", { "class": "bw-nav__section" }, navLink({ label: "Sign in", href: p.signIn })));
+    }
     return nav;
+  }
+  /* Header dropdowns close on a click outside them or on Escape, and opening one closes
+     the others. Installed once, for every details element in a .bw-header. */
+  var dropsWired = false;
+  function wireDropdowns() {
+    if (dropsWired || !doc.addEventListener) return;
+    dropsWired = true;
+    function closeAll(except) {
+      var open = doc.querySelectorAll(".bw-header details[open]");
+      for (var i = 0; i < open.length; i++) if (!open[i].contains(except) && open[i] !== except) open[i].removeAttribute("open");
+    }
+    doc.addEventListener("click", function (e) { closeAll(e.target); });
+    doc.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var open = doc.querySelector(".bw-header details[open]");
+      if (!open) return;
+      closeAll(null);
+      var sum = open.querySelector("summary");
+      if (sum) sum.focus();
+    });
+    doc.addEventListener("toggle", function (e) {
+      var d = e.target;
+      if (d.open && d.closest && d.closest(".bw-header")) closeAll(d);
+    }, true);
   }
   /* ---------- Header ---------- */
   function Header(p) {
@@ -379,7 +424,8 @@
     head.appendChild(Strip());
     var bar = h("div", { "class": "bw-container bw-header__bar" });
     bar.appendChild(Wordmark({ href: p.home || "/" }));
-    if (p.nav && p.nav.length) bar.appendChild(Nav({ items: p.nav, label: p.navLabel }));
+    bar.appendChild(Nav({ items: p.nav, label: p.navLabel, account: p.account, signIn: p.signIn, actions: p.actions }));
+    wireDropdowns();
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
     head.appendChild(bar);
     head.appendChild(h("div", { "class": "bw-header__rule" }));
@@ -409,6 +455,7 @@
     if (opts.sig) html.setAttribute("data-sig", opts.sig);
     if (opts.theme === "light" || opts.theme === "dark") theme.set(opts.theme, false);
     else if (!html.hasAttribute("data-theme")) theme.set(storedTheme() || systemTheme(), false);
+    wireDropdowns();
     return html;
   }
   function mount(target, node) {
