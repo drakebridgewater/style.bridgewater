@@ -341,19 +341,127 @@
     return btn;
   }
 
-  /* ---------- Nav: the site menu and account, in the header bar ---------- */
-  /* At 900px and up: inline links, then the account dropdown (or Sign in). Below 900px all
-     of it, links and account, folds into one "Menu" dropdown, so the bar stays one row.
+  /* ---------- Apps: one launcher for every self-hosted app ---------- */
+  /* The family hub serves the signed-in person's apps at HOME/api/apps (filtered by their
+     groups); every app's header opens the same dialog on that list. Opens from the apps
+     button, "/" or Ctrl/Cmd+K; type to filter, arrow keys and Enter to open.
+     Response: { favorites: [app], sections: [{ title, apps: [app] }] },
+     app: { name, url, description, icon (image URL), glyph (an emoji the admin chose) } */
+  var APPS = HOME + "/api/apps";
+  var launcher = null;
+  function appTile(a) {
+    if (a.icon) return AppTile({ name: a.name, icon: a.icon });
+    if (a.glyph) return h("span", { "class": "bw-tile bw-tile--icon bw-tile--glyph", "aria-hidden": "true" }, a.glyph);
+    return AppTile({ name: a.name });
+  }
+  function Launcher(source) {
+    if (launcher) return launcher;
+    var input = h("input", { type: "search", "class": "bw-launcher__input", placeholder: "Find an app…", "aria-label": "Find an app", autocomplete: "off", spellcheck: "false" });
+    var list = h("div", { "class": "bw-launcher__list" });
+    var none = h("p", { "class": "bw-launcher__none", hidden: true }, "No apps match.");
+    var close = h("form", { method: "dialog" }, Button({ icon: "close", iconOnly: true, size: "sm", ariaLabel: "Close", type: "submit" }));
+    var dlg = h("dialog", { "class": "bw-launcher", "aria-label": "Apps" }, [
+      h("div", { "class": "bw-launcher__head" }, [input, close]),
+      list,
+      h("p", { "class": "bw-launcher__foot" }, [h("kbd", null, "↑"), h("kbd", null, "↓"), " move · ", h("kbd", null, "Enter"), " open · ", h("kbd", null, "/"), " or ", h("kbd", null, "⌘K"), " from any page"])
+    ]);
+    doc.body.appendChild(dlg);
+    var rows = [], groups = [], active = null, loaded = null;
+    function say(kids) { list.replaceChildren(h("p", { "class": "bw-launcher__none" }, kids)); }
+    function render(data) {
+      var all = (data.favorites && data.favorites.length ? [{ title: "Favorites", apps: data.favorites, fav: true }] : []).concat(data.sections || []);
+      list.replaceChildren();
+      all.forEach(function (g) {
+        var ul = h("ul", { role: "list" });
+        var sec = list.appendChild(h("section", { "class": "bw-launcher__group", "data-fav": g.fav ? "" : null }, [h("h3", { "class": "bw-launcher__title" }, g.title || "Apps"), ul]));
+        groups.push(sec);
+        (g.apps || []).forEach(function (a) {
+          var row = h("a", { "class": "bw-launcher__row", href: a.url, rel: "noopener", "data-search": (a.name + " " + (a.description || "") + " " + (g.fav ? "" : g.title || "")).toLowerCase() },
+            [appTile(a), h("span", { "class": "bw-launcher__name" }, a.name), a.description ? h("span", { "class": "bw-launcher__desc" }, a.description) : null]);
+          ul.appendChild(h("li", null, row));
+          rows.push(row);
+        });
+      });
+      if (!rows.length) say("No apps are shared with your account yet.");
+      else list.appendChild(none);
+      filter();
+    }
+    function load() {
+      if (loaded) return loaded;
+      say("Loading your apps…");
+      return (loaded = root.fetch(source, { credentials: "include", headers: { Accept: "application/json" } })
+        .then(function (res) {
+          if (res.status === 401 || res.status === 403) { say(["Sign in to see your apps. ", h("a", { href: HOME + "/login" }, "Sign in")]); loaded = null; return; }
+          if (!res.ok) throw new Error(res.status);
+          return res.json().then(render);
+        })
+        .catch(function () { say("Couldn't load your apps. Try again in a moment."); loaded = null; }));
+    }
+    function visible() { return rows.filter(function (r) { return !r.closest("[hidden]"); }); }
+    function setActive(row) {
+      if (active) active.classList.remove("is-active");
+      active = row || null;
+      if (row) { row.classList.add("is-active"); row.scrollIntoView({ block: "nearest" }); }
+    }
+    function filter() {
+      var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      rows.forEach(function (r) { r.parentNode.hidden = !words.every(function (w) { return r.getAttribute("data-search").indexOf(w) >= 0; }); });
+      groups.forEach(function (g) { g.hidden = (words.length > 0 && g.hasAttribute("data-fav")) || !g.querySelector("li:not([hidden])"); });
+      none.hidden = !rows.length || visible().length > 0;
+      setActive(words.length ? visible()[0] : null);
+    }
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", function (e) {
+      var v = visible(), i = active ? v.indexOf(active) : -1;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (v.length) setActive(v[(i + (e.key === "ArrowDown" ? 1 : -1) + v.length) % v.length]);
+      } else if (e.key === "Enter" && (active || v[0])) {
+        e.preventDefault();
+        var href = (active || v[0]).href;
+        if (e.metaKey || e.ctrlKey) root.open(href, "_blank", "noopener"); else root.location.href = href;
+      }
+    });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    function open() {
+      if (dlg.open) return;
+      input.value = "";
+      load();
+      filter();
+      dlg.showModal();
+      input.focus();
+    }
+    doc.addEventListener("keydown", function (e) {
+      var el = e.target, typing = el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+      var cmdK = e.key && e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey;
+      var slash = e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey;
+      if (cmdK || slash) { e.preventDefault(); if (dlg.open) dlg.close(); else open(); }
+    });
+    return (launcher = { open: open, dialog: dlg });
+  }
+  function appsButton(source, menuItem) {
+    var b = menuItem
+      ? h("button", { type: "button" }, "Find an app")
+      : Button({ icon: "grid", iconOnly: true, ariaLabel: "Apps" });
+    if (!menuItem) { b.classList.add("bw-nav__apps"); b.setAttribute("title", "Apps (press /)"); }
+    b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", function () { closeDrops(null); Launcher(source).open(); });
+    return b;
+  }
+
+  /* ---------- Nav: the site menu, account and apps, in the header bar ---------- */
+  /* At 900px and up: inline links, the account dropdown (or Sign in), then the apps button.
+     Below 900px all of it folds into one "Menu" dropdown, so the bar stays one row.
      items: [{ label, href, current, children: [{ label, href, current }] }]
      account: { label, name, detail, items: [{ label, href }] } when signed in
      signIn: href when signed out
-     actions: nodes shown between the links and the account at 900px and up (an apps button) */
+     apps: the apps list URL, or false for none */
   function navLink(it, cls) {
     return h("a", { "class": cls || null, href: it.href, "aria-current": it.current ? "page" : null }, it.label);
   }
   function Nav(p) {
     p = p || {};
-    var items = p.items || [], acct = p.account;
+    var items = p.items || [], acct = p.account, apps = p.apps;
     var nav = h("nav", { "class": "bw-nav", "aria-label": p.label || "Site" });
     var inline = nav.appendChild(h("ul", { "class": "bw-nav__inline", role: "list" }));
     items.forEach(function (it) {
@@ -365,17 +473,17 @@
         it.children.forEach(function (c) { panel.appendChild(h("li", null, navLink(c))); });
       } else li.appendChild(navLink(it));
     });
-    if (p.actions) nav.appendChild(h("div", { "class": "bw-nav__actions" }, p.actions));
     if (acct) {
       var who = acct.name || acct.detail ? h("p", { "class": "bw-nav__who" }, [h("strong", null, acct.name || acct.label), acct.detail ? h("span", null, acct.detail) : null]) : null;
-      var ad = nav.appendChild(h("details", { "class": "bw-nav__account" }, [h("summary", { "class": "bw-btn bw-btn--secondary" }, acct.label)]));
+      var ad = nav.appendChild(h("details", { "class": "bw-nav__account" }, [h("summary", { "class": "bw-btn" }, acct.label)]));
       var ap = ad.appendChild(h("div", { "class": "bw-nav__panel" }, who));
       (acct.items || []).forEach(function (it) { ap.appendChild(navLink(it)); });
     } else if (p.signIn) {
-      nav.appendChild(h("a", { "class": "bw-btn bw-btn--secondary bw-nav__signin", href: p.signIn }, "Sign in"));
+      nav.appendChild(h("a", { "class": "bw-btn bw-nav__signin", href: p.signIn }, "Sign in"));
     }
-    if (!items.length && !acct && !p.signIn) return nav;
-    var drop = nav.appendChild(h("details", { "class": "bw-nav__drop" }, [h("summary", { "class": "bw-btn bw-btn--secondary" }, "Menu")]));
+    if (apps) nav.appendChild(appsButton(apps));
+    if (!items.length && !acct && !p.signIn && !apps) return nav;
+    var drop = nav.appendChild(h("details", { "class": "bw-nav__drop" }, [h("summary", { "class": "bw-btn" }, "Menu")]));
     var list = drop.appendChild(h("ul", { "class": "bw-nav__panel", role: "list" }));
     items.forEach(function (it) {
       var li = list.appendChild(h("li", null, it.href ? navLink(it) : h("span", { "class": "bw-nav__group" }, it.label)));
@@ -384,6 +492,7 @@
         it.children.forEach(function (c) { kids.appendChild(h("li", null, navLink(c))); });
       }
     });
+    if (apps) list.appendChild(h("li", { "class": items.length ? "bw-nav__section" : null }, appsButton(apps, true)));
     if (acct) {
       var sec = list.appendChild(h("li", { "class": "bw-nav__section" }, [h("span", { "class": "bw-nav__group" }, acct.name || acct.label)]));
       var ul = sec.appendChild(h("ul", { "class": "bw-nav__children", role: "list" }));
@@ -395,14 +504,15 @@
   }
   /* Header dropdowns close on a click outside them or on Escape, and opening one closes
      the others. Installed once, for every details element in a .bw-header. */
+  function closeDrops(except) {
+    var open = doc.querySelectorAll(".bw-header details[open]");
+    for (var i = 0; i < open.length; i++) if (!open[i].contains(except) && open[i] !== except) open[i].removeAttribute("open");
+  }
+  var closeAll = closeDrops;
   var dropsWired = false;
   function wireDropdowns() {
     if (dropsWired || !doc.addEventListener) return;
     dropsWired = true;
-    function closeAll(except) {
-      var open = doc.querySelectorAll(".bw-header details[open]");
-      for (var i = 0; i < open.length; i++) if (!open[i].contains(except) && open[i] !== except) open[i].removeAttribute("open");
-    }
     doc.addEventListener("click", function (e) { closeAll(e.target); });
     doc.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
@@ -423,8 +533,10 @@
     var head = h("header", { "class": "bw-header" });
     head.appendChild(Strip());
     var bar = h("div", { "class": "bw-container bw-header__bar" });
-    bar.appendChild(Wordmark({ href: p.home || "/" }));
-    bar.appendChild(Nav({ items: p.nav, label: p.navLabel, account: p.account, signIn: p.signIn, actions: p.actions }));
+    /* The wordmark goes home to the family hub, like the user name in the prompt. */
+    bar.appendChild(Wordmark({ href: p.home || HOME }));
+    var apps = p.apps === false ? null : typeof p.apps === "string" ? p.apps : APPS;
+    bar.appendChild(Nav({ items: p.nav, label: p.navLabel, account: p.account, signIn: p.signIn, apps: apps }));
     wireDropdowns();
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
     head.appendChild(bar);
@@ -471,6 +583,7 @@
     Mark: Mark, Wordmark: Wordmark, Strip: Strip, Prompt: Prompt, Whoami: Whoami, Header: Header,
     Button: Button, Status: Status, Count: Count, Field: Field, Panel: Panel, Rows: Rows,
     AppTile: AppTile, Icon: Icon, ThemeToggle: ThemeToggle, Skyline: Skyline,
+    openApps: function (source) { Launcher(source || APPS).open(); },
     theme: theme, whoami: whoami, init: init, mount: mount
   };
 })(typeof window !== "undefined" ? window : this);

@@ -27,8 +27,13 @@ export interface PromptProps {
   path?: string | PathSeg[];
 }
 export interface NavItem { label: string; href?: string; current?: boolean; children?: { label: string; href: string; current?: boolean }[] }
+/** One app in the launcher list served by the family hub. */
+export interface LauncherApp { name: string; url: string; description?: string; icon?: string | null; glyph?: string | null }
+/** GET https://social.bridgewater.digital/api/apps, with the Authelia cookie: 200 with this, or 401 when signed out. */
+export interface LauncherList { favorites: LauncherApp[]; sections: { title: string; apps: LauncherApp[] }[] }
 export interface NavAccount { label: string; name?: string; detail?: string; items: { label: string; href: string }[] }
 export interface HeaderProps extends PromptProps {
+  /** Where the wordmark goes. Default the family hub, https://social.bridgewater.digital. */
   home?: string; themeToggle?: boolean;
   /** Site menu in the bar after the wordmark. */
   nav?: NavItem[]; navLabel?: string;
@@ -36,8 +41,8 @@ export interface HeaderProps extends PromptProps {
   account?: NavAccount;
   /** Signed out: where Sign in goes. */
   signIn?: string;
-  /** Extra controls between the links and the account, such as an apps button. Hidden below 900px. */
-  actions?: Node[];
+  /** The apps launcher: the URL of the apps list (default https://social.bridgewater.digital/api/apps), or false for none. */
+  apps?: string | false;
 }
 export interface ButtonProps {
   label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';
@@ -70,6 +75,8 @@ export interface BridgewaterNamespace {
   /** user@omega with a state dot, filled in once the user is known. */
   Whoami(p?: WhoamiProps): HTMLElement;
   Header(p?: HeaderProps): HTMLElement;
+  /** Open the apps launcher from code (it is also on "/" and Ctrl/Cmd+K once a Header with apps is on the page). */
+  openApps(source?: string): void;
   Button(p?: ButtonProps, children?: Children): HTMLElement;
   Status(p?: StatusProps): HTMLElement;
   Count(p?: CountProps): HTMLElement;
