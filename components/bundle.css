@@ -169,6 +169,7 @@ a.bw-row__name:hover { text-decoration: underline; text-decoration-thickness: va
 .bw-sky-tree { stroke: var(--comment); stroke-width: 1.3; fill: var(--page); stroke-linejoin: round; }
 .bw-sky-water { stroke: var(--line-strong); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .bw-sky-refl { stroke: var(--line-strong); stroke-width: 1.5; fill: none; stroke-dasharray: 10 7; stroke-linejoin: round; }
+.bw-sky-halo { stroke: var(--page); stroke-width: 9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .bw-sky-trace { stroke: var(--sig); stroke-width: 2.4; fill: none; stroke-linejoin: miter; }
 .bw-sky-ground { stroke: var(--sig); stroke-width: 1.5; fill: none; stroke-linejoin: miter; }
 .bw-sky-pad { stroke: var(--sig); stroke-width: 2.2; fill: none; stroke-linejoin: miter; }
