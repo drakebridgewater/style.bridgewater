@@ -2,7 +2,7 @@
 
 Each release, newest first. Color changes name the token and the old and new value.
 
-## Unreleased (minor)
+## 1.1.0
 
 - Every theme block in `tokens.css` and `components/bridgewater.css` declares `color-scheme` as well as its tokens (`light` on `:root`, `dark` on `:root[data-theme="dark"]` and inside the `prefers-color-scheme` block), so the surfaces the browser paints itself (dialog and form-control defaults, scrollbars, `::selection`, autofill) follow the theme. A dark page no longer gets a white `dialog` or light scrollbars underneath dark tokens.
 - Every SVG in `assets/` (logos, favicons, icons, illustrations), `site.webmanifest.json` and the asset READMEs are generated from templates in `assets-src/` that name tokens, so a color change in `tokens.json` reaches them on `npm run build`, and `npm run check` fails if they drift.
