@@ -2,11 +2,52 @@
   "note": "The colors the PNGs in assets/Favicons were last rendered with. Written by npm run pngs; do not edit by hand.",
   "theme": "dark",
   "colors": {
-    "ink": "#e6f0f1",
-    "line-strong": "#5f8389",
-    "page": "#0a1b1e",
-    "quiet": "#28474c",
-    "teal": "#38c3dc",
-    "teal-bright": "#4fd3ea"
+    "teal": {
+      "ink": "#e6f0f1",
+      "line-strong": "#5f8389",
+      "page": "#0a1b1e",
+      "quiet": "#28474c",
+      "teal": "#38c3dc",
+      "teal-bright": "#4fd3ea"
+    },
+    "green": {
+      "green": "#3fd69b",
+      "green-bright": "#52e0a8",
+      "ink": "#e6f0f1",
+      "line-strong": "#5f8389",
+      "page": "#0a1b1e",
+      "quiet": "#28474c"
+    },
+    "purple": {
+      "ink": "#e6f0f1",
+      "line-strong": "#5f8389",
+      "page": "#0a1b1e",
+      "purple": "#a99cff",
+      "quiet": "#28474c"
+    },
+    "amber": {
+      "amber": "#f2b53a",
+      "amber-text": "#f2b53a",
+      "ink": "#e6f0f1",
+      "line-strong": "#5f8389",
+      "page": "#0a1b1e",
+      "quiet": "#28474c"
+    },
+    "orange": {
+      "ink": "#e6f0f1",
+      "line-strong": "#5f8389",
+      "orange": "#ff8d57",
+      "orange-bright": "#ff9d6c",
+      "page": "#0a1b1e",
+      "quiet": "#28474c"
+    },
+    "pink": {
+      "ink": "#e6f0f1",
+      "line-strong": "#5f8389",
+      "page": "#0a1b1e",
+      "pink": "#ff7fa9",
+      "pink-text": "#ff7fa9",
+      "quiet": "#28474c"
+    }
   }
 }

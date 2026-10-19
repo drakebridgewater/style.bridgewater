@@ -3,10 +3,10 @@
 //   node scripts/build.mjs                  write the outputs
 //   node scripts/build.mjs --check          exit 1 if any output is out of date (CI)
 //   node scripts/build.mjs --pngs-rendered  record that the PNGs were re-rendered with today's colors
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { PNGS } from './pngs.mjs';
+import { PNGS, HUE_PNGS } from './pngs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -180,6 +180,7 @@ function readmeTable(readme) {
 // output's theme, {token@theme} pins a theme. The folder decides which files a template makes:
 const ASSET_SRC = 'assets-src';
 const [light, dark] = themes;
+const HUE_SVGS = new Set(HUE_PNGS.map((p) => p.svg));
 const withSuffix = (file, suffix) => file.replace(/(\.[a-z]+)$/, `${suffix}$1`);
 function assetJobs(dir, file) {
   const path = `${dir}/${file}`;
@@ -190,9 +191,15 @@ function assetJobs(dir, file) {
   // Icons: fixed ink on the light page.
   if (dir === 'Icons') return [{ out: path, theme: light }];
   // Favicons: a dark tile. favicon.svg comes once per signature hue: favicon.svg (teal), favicon-pink.svg, ...
+  // Every SVG the PNGs are drawn from also comes once per other hue in its own folder: Favicons/pink/app-icon.svg.
   if (dir === 'Favicons') {
-    if (file !== 'favicon.svg') return [{ out: path, theme: dark }];
-    return color.signatures.map((s, i) => ({ out: i ? withSuffix(path, `-${s.id}`) : path, theme: dark, sig: s }));
+    if (!file.endsWith('.svg')) return [{ out: path, theme: dark }];
+    const [teal, ...hues] = color.signatures;
+    return [
+      { out: path, theme: dark, sig: teal },
+      ...(file === 'favicon.svg' ? hues.map((s) => ({ out: withSuffix(path, `-${s.id}`), theme: dark, sig: s })) : []),
+      ...(HUE_SVGS.has(file) ? hues.map((s) => ({ out: `${dir}/${s.id}/${file}`, theme: dark, sig: s })) : []),
+    ];
   }
   throw new Error(`${ASSET_SRC}/${dir} has no rule in assetJobs`);
 }
@@ -209,11 +216,12 @@ function includes(template, where, seen = [where]) {
   });
 }
 
-function renderAsset(template, { theme, sig }, where) {
+// {sig}, {sig-bright} and the other sig-* names take the job's signature hue, teal unless it names another.
+function renderAsset(template, { theme, sig = color.signatures[0] }, where) {
   return includes(template, where).replace(/\{([a-z][a-z0-9-]*)(?:@([a-z]+))?\}/g, (_, name, pinned) => {
     const th = pinned ?? theme;
     if (!themes.includes(th)) throw new Error(`${where}: unknown theme in {${name}@${pinned}}`);
-    return resolve(sig && sig.tokens[name] ? ref(sig.tokens[name]) : name, th);
+    return resolve(sig.tokens[name] ? ref(sig.tokens[name]) : name, th);
   });
 }
 
@@ -243,7 +251,7 @@ function assets() {
   // Every SVG and JSON under assets/ must come from a template, or a color change would miss it.
   for (const dir of readdirSync(join(root, 'assets'), { withFileTypes: true })) {
     if (!dir.isDirectory()) continue;
-    for (const file of readdirSync(join(root, 'assets', dir.name))) {
+    for (const file of readdirSync(join(root, 'assets', dir.name), { recursive: true })) {
       const path = `assets/${dir.name}/${file}`;
       if (/\.(svg|json)$/.test(file) && !out[path])
         throw new Error(`${path} has no template in ${ASSET_SRC}/. Move it there with {token} placeholders.`);
@@ -254,22 +262,32 @@ function assets() {
 
 // The PNGs are rendered from SVGs by npm run pngs, which needs rsvg-convert, so the build does not remake them.
 // assets-src/png-colors.json records the colors they were rendered with; if one of those moves, the build says so.
-// The colors are every token the PNGs' templates use, so a new color in a template is caught too.
+// The colors are every token the PNGs' templates use, per signature hue (teal is the top-level set, each other
+// hue its own folder), so a new color in a template or a new hue is caught too.
 function pngColors(theme) {
-  const sources = [...new Set(PNGS.map((p) => `${ASSET_SRC}/Favicons/${p.svg}`))];
-  const sig = color.signatures[0]; // the PNGs are the default (teal) set
-  const names = new Set();
-  for (const src of sources)
-    for (const [, name] of includes(read(src), src).matchAll(/\{([a-z][a-z0-9-]*)(?:@[a-z]+)?\}/g))
-      names.add(sig.tokens[name] ? ref(sig.tokens[name]) : name);
-  return Object.fromEntries([...names].sort().map((name) => [name, resolve(name, theme)]));
+  return Object.fromEntries(
+    color.signatures.map((sig, i) => {
+      const sources = [...new Set((i ? HUE_PNGS : PNGS).map((p) => `${ASSET_SRC}/Favicons/${p.svg}`))];
+      const names = new Set();
+      for (const src of sources)
+        for (const [, name] of includes(read(src), src).matchAll(/\{([a-z][a-z0-9-]*)(?:@[a-z]+)?\}/g))
+          names.add(sig.tokens[name] ? ref(sig.tokens[name]) : name);
+      return [sig.id, Object.fromEntries([...names].sort().map((name) => [name, resolve(name, theme)]))];
+    }),
+  );
 }
 
 function stalePngs() {
   const stamp = JSON.parse(read(`${ASSET_SRC}/png-colors.json`));
   const now = pngColors(stamp.theme);
-  const names = [...new Set([...Object.keys(stamp.colors), ...Object.keys(now)])];
-  const moved = names.filter((name) => now[name] !== stamp.colors[name]);
+  const moved = [];
+  for (const hue of new Set([...Object.keys(stamp.colors), ...Object.keys(now)])) {
+    const was = stamp.colors[hue] ?? {};
+    const is = now[hue] ?? {};
+    for (const name of new Set([...Object.keys(was), ...Object.keys(is)]))
+      if (was[name] !== is[name])
+        moved.push(`${hue}: ${name} (${stamp.theme}) ${was[name] ?? 'not recorded'} -> ${is[name] ?? 'no longer used'}`);
+  }
   if (process.argv.includes('--pngs-rendered')) {
     if (moved.length) {
       writeFileSync(join(root, `${ASSET_SRC}/png-colors.json`), `${JSON.stringify({ ...stamp, colors: now }, null, 2)}\n`);
@@ -277,7 +295,7 @@ function stalePngs() {
     }
     return [];
   }
-  return moved.map((name) => `${name} (${stamp.theme}) ${stamp.colors[name] ?? 'not recorded'} -> ${now[name] ?? 'no longer used'}`);
+  return moved;
 }
 
 validate();
@@ -298,6 +316,7 @@ for (const [path, content] of Object.entries(outputs)) {
   if (current === content) continue;
   if (check) stale.push(path);
   else {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), content);
     console.log(`wrote ${path}`);
   }
