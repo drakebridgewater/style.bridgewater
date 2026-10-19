@@ -34,8 +34,8 @@ Each hue is a role, the same on every site. A color that carries no meaning is `
 
 ## Type
 
-- Words in Fira Sans, machine facts in Fira Code. Hostnames, counts, states, labels inside rows, and the prompt are `mono`. Never set a paragraph in mono.
-- Use `display` once per page, `h1`, `h2`, `h3` for structure, `body` for prose (measure `68ch`), `small` for helper text, `label` for field labels and buttons.
+- Words in Fira Sans, machine facts in Fira Code. Set type with the `--type-*` tokens (`font: var(--type-body)`), never raw sizes: `display`, `h1`, `h2`, `h3`, `body`, `body-strong`, `small`, `label`, `mono`, `mono-small`, `prompt`. Hostnames, counts, states, labels inside rows, and the prompt are `mono`. Never set a paragraph in mono. Mono text has Fira Code's ligatures turned off, so `www` and `->` read as typed. Numbers in sans tables are tabular (`.bw-num` elsewhere).
+- Use `display` (`.bw-display`) once per page, `h1`, `h2`, `h3` for structure, `body` for prose (measure `68ch`), `small` for helper text, `label` for field labels and buttons.
 - Labels are sentence case. No uppercase, no letter-spacing. No serif, no Inter, Roboto, Arial or Geist.
 - Section numbers (`01`, `02`) are `mono` in `purple`, set before the `h2`.
 
@@ -43,8 +43,10 @@ Each hue is a role, the same on every site. A color that carries no meaning is `
 
 - Group with hairlines (`hairline` in `line`) and space (`space-5`, `space-6`). A row list is a column of rows separated by hairlines, not a column of cards.
 - A panel (`Panel`) is for the one thing that stands apart on a page: tinted ground, a `rule`-weight top rule in its role color, `radius-md`. One per view.
+- A dialog (`Dialog`) is for a decision that has to be made before going on: `page` ground, `line-strong` hairline, `radius-md`, actions bottom right with the verb last. Ask before destroying anything with `Bridgewater.confirm()`; the confirm button repeats the verb ("Delete backup"), never "OK".
 - Radii are `radius-sm` for controls and tiles, `radius-md` for panels. No pill buttons, no drop shadows, no gradients except the signature strip.
 - Page max width is `page-max`; gutter `space-4` on phones, `space-6` on desktop.
+- Every page uses one of five layouts: home, list, detail, settings or focus (`components/Layouts`). Breakpoints are phone under 560px, tablet 560 to 899px, desktop from 900px. Every page has the same frame: header, `main.bw-main`, and a hairline footer.
 
 ## The header: strip, wordmark, prompt
 
@@ -70,7 +72,6 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 ## Using it
 
 ```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/bridgewater.css"> <!-- tokens.css + bundle.css, concatenated -->
 <script src="/bundle.js"></script>
 <script>
@@ -82,7 +83,7 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 </script>
 ```
 
-Self-host the Fira files for production and remove the Google Fonts link; `bundle.css` references only the family names.
+The fonts are self-hosted: serve `components/fonts/` as `/fonts/`, next to `bridgewater.css`. It holds Fira Sans 400, 500 and 600 and the variable Fira Code, latin and latin-ext only, under the SIL Open Font License. Nothing loads from Google, so LAN-only apps keep their type when the internet is down. Until Fira arrives, text shows in a local Arial or Menlo sized to Fira's widths, so the page does not reflow. That stand-in is a loading fallback, not a typeface choice.
 
 ## Never
 

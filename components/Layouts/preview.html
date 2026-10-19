@@ -1,0 +1,39 @@
+<!-- @dsCard group="Layout" height=520 subtitle="Home, list, detail, settings, focus, at desktop and phone" -->
+<div id="root" style="padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 32px;align-items:start"></div>
+<style>
+  .lw { display: flex; gap: 12px; align-items: flex-start; }
+  .lw-d, .lw-p { border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-sm); background: var(--page); overflow: hidden; }
+  .lw-d { width: 200px; height: 140px; } .lw-p { width: 62px; height: 140px; }
+  .lw-h { height: 14px; border-top: 2px solid var(--sig); border-bottom: 1px solid var(--ink); }
+  .lw-b { padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .lw-r { display: flex; gap: 6px; } .lw-c { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .x { background: var(--line); border-radius: 1px; height: 4px; }
+  .x.t { height: 8px; background: var(--ink); width: 45%; } .x.d { height: 10px; background: var(--ink); width: 70%; }
+  .x.a { height: 8px; width: 18px; background: var(--sig-fill); margin-left: auto; } .x.s { height: 8px; width: 18px; border: 1px solid var(--line-strong); background: none; }
+  .x.p { height: 14px; background: var(--sig-tint); border-top: 2px solid var(--sig); }
+  .x.f { height: 8px; border: 1px solid var(--line-strong); background: none; }
+  .x.n { height: 3px; background: var(--sig); width: 60%; } .x.k { background: var(--purple); width: 30%; }
+  .x.sky { height: 14px; background: none; border-bottom: 1px solid var(--ink); border-radius: 0; clip-path: polygon(0 100%, 35% 60%, 50% 0, 65% 60%, 100% 100%); background: var(--line-strong); }
+</style>
+<script>
+(function(){
+var r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.cssText='font-size:12.5px;line-height:18px;display:block;margin-top:8px';l.textContent=t;return l;}
+function frame(cls,body){return '<div class="'+cls+'"><div class="lw-h"></div><div class="lw-b">'+body+'</div></div>';}
+var rows='<div class="x"></div><div class="x"></div><div class="x"></div><div class="x"></div>';
+var head='<div class="lw-r"><div class="x t"></div><div class="x s" style="margin-left:auto"></div><div class="x a" style="margin-left:0"></div></div>';
+var headP='<div class="x t" style="width:70%"></div><div class="lw-r"><div class="x s" style="flex:1"></div><div class="x a" style="flex:1;margin:0"></div></div>';
+var L=[
+ ['Home','<div class="x d"></div><div class="x" style="width:80%"></div><div class="lw-r"><div class="lw-c">'+rows+'</div><div class="lw-c">'+rows+'</div><div class="lw-c">'+rows+'</div></div><div class="x sky"></div>',
+         '<div class="x d"></div><div class="x"></div>'+rows+'<div class="x sky"></div>'],
+ ['List',head+rows+rows, headP+rows+rows],
+ ['Detail',head+'<div class="lw-r"><div class="lw-c" style="flex:2.4"><div class="x p"></div><div class="x k"></div>'+rows+'</div><div class="lw-c"><div class="x"></div><div class="x"></div><div class="x"></div></div></div>',
+           headP+'<div class="x p"></div><div class="x k"></div>'+rows],
+ ['Settings','<div class="x t"></div><div class="lw-r"><div class="lw-c" style="flex:.6"><div class="x n"></div><div class="x"></div><div class="x"></div><div class="x"></div></div><div class="lw-c" style="flex:2"><div class="x f"></div><div class="x f"></div><div class="x f"></div><div class="lw-r"><div class="x s" style="margin-left:auto"></div><div class="x a" style="margin:0"></div></div></div></div>',
+             '<div class="x t" style="width:70%"></div><div class="lw-r"><div class="x n" style="width:30%"></div><div class="x" style="flex:1"></div></div><div class="x f"></div><div class="x f"></div><div class="x f"></div><div class="lw-r"><div class="x s" style="flex:1"></div><div class="x a" style="flex:1;margin:0"></div></div>'],
+ ['Focus','<div style="width:46%;margin:10px auto 0;display:flex;flex-direction:column;gap:5px"><div class="x t" style="width:60%"></div><div class="x"></div><div class="x f"></div><div class="x f"></div><div class="x a" style="width:100%;margin:0"></div></div>',
+          '<div class="x t" style="width:60%"></div><div class="x"></div><div class="x f"></div><div class="x f"></div><div class="x a" style="width:100%;margin:0"></div>']
+];
+L.forEach(function(l){var c=document.createElement('div');c.innerHTML='<div class="lw">'+frame('lw-d',l[1])+frame('lw-p',l[2])+'</div>';c.appendChild(lab(l[0]+': desktop, phone'));r.appendChild(c);});
+})();
+</script>

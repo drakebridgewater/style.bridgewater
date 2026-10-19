@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Bridgewater","components":[{"name":"Mark"},{"name":"Wordmark"},{"name":"Strip"},{"name":"Prompt"},{"name":"Whoami"},{"name":"Header"},{"name":"Button"},{"name":"Status"},{"name":"Count"},{"name":"Field"},{"name":"Panel"},{"name":"Rows"},{"name":"AppTile"},{"name":"Icon"},{"name":"ThemeToggle"},{"name":"Skyline"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Bridgewater","components":[{"name":"Mark"},{"name":"Wordmark"},{"name":"Strip"},{"name":"Prompt"},{"name":"Whoami"},{"name":"Header"},{"name":"Button"},{"name":"Status"},{"name":"Count"},{"name":"Field"},{"name":"Panel"},{"name":"Dialog"},{"name":"Rows"},{"name":"AppTile"},{"name":"Icon"},{"name":"ThemeToggle"},{"name":"Skyline"}]} */
 (function (root) {
   "use strict";
   var doc = root.document;
@@ -279,6 +279,60 @@
     return el;
   }
 
+  /* ---------- Dialog and confirm ---------- */
+  /* A native modal dialog: Escape and a click on the backdrop close it, focus stays inside.
+     Actions are submit buttons in a method="dialog" form, so each closes the dialog and
+     leaves its value in dialog.returnValue; an action's onClick can preventDefault() to
+     keep it open. The dialog is appended to the body; call showModal() to open it. */
+  function closeButton() {
+    return h("form", { method: "dialog", "class": "bw-dialog__close" }, Button({ icon: "close", iconOnly: true, size: "sm", ariaLabel: "Close", type: "submit" }));
+  }
+  function Dialog(p, kids) {
+    p = p || {};
+    var titleId = p.title ? "bw-d-" + (++uid) : null;
+    var dlg = h("dialog", { "class": cls("bw-dialog", p.className), "data-role": p.role || null, "aria-labelledby": titleId, "aria-label": titleId ? null : p.label });
+    if (p.title) dlg.appendChild(h("div", { "class": "bw-dialog__head" }, [h("h2", { "class": "bw-dialog__title", id: titleId }, p.title), p.close === false ? null : closeButton()]));
+    if (p.title || p.actions) add(dlg.appendChild(h("div", { "class": "bw-dialog__body" })), kids);
+    else add(dlg, kids);
+    if (p.actions && p.actions.length) {
+      var form = dlg.appendChild(h("form", { method: "dialog", "class": "bw-dialog__actions" }));
+      p.actions.forEach(function (a) {
+        if (a && a.nodeType) { form.appendChild(a); return; }
+        var b = form.appendChild(Button({ label: a.label, variant: a.variant, icon: a.icon, type: "submit", disabled: a.disabled, onClick: a.onClick }));
+        b.value = a.value !== undefined ? a.value : a.label;
+        if (a.autofocus) b.setAttribute("autofocus", "");
+      });
+    }
+    /* Backdrop clicks land on the dialog element itself; ignore a drag that started inside. */
+    var downOnSelf = false;
+    dlg.addEventListener("pointerdown", function (e) { downOnSelf = e.target === dlg; });
+    dlg.addEventListener("click", function (e) { if (p.dismiss !== false && downOnSelf && e.target === dlg) dlg.close(""); });
+    if (p.dismiss === false) dlg.addEventListener("cancel", function (e) { e.preventDefault(); });
+    if (p.onClose) dlg.addEventListener("close", function () { p.onClose(dlg.returnValue); });
+    if (p.mount !== false) doc.body.appendChild(dlg);
+    return dlg;
+  }
+  /* Ask before a destructive action. Resolves true only on the confirm button; Cancel,
+     Escape, the close button and the backdrop all resolve false. Focus starts on Cancel. */
+  function confirmDialog(o) {
+    o = typeof o === "string" ? { title: o } : o || {};
+    var danger = o.danger !== false;
+    var msg = o.message === undefined ? null : typeof o.message === "string" ? h("p", null, o.message) : o.message;
+    var dlg = Dialog({
+      title: o.title || "Are you sure?",
+      role: o.role || (danger ? "red" : "amber"),
+      actions: [
+        { label: o.cancel || "Cancel", value: "cancel", autofocus: true },
+        { label: o.confirm || (danger ? "Delete" : "Continue"), value: "confirm", variant: danger ? "danger" : "primary" }
+      ]
+    }, msg);
+    return new root.Promise(function (resolve) {
+      dlg.addEventListener("close", function () { resolve(dlg.returnValue === "confirm"); dlg.remove(); });
+      dlg.returnValue = "";
+      dlg.showModal();
+    });
+  }
+
   /* ---------- AppTile ---------- */
   function AppTile(p) {
     p = p || {};
@@ -359,13 +413,11 @@
     var input = h("input", { type: "search", "class": "bw-launcher__input", placeholder: "Find an app…", "aria-label": "Find an app", autocomplete: "off", spellcheck: "false" });
     var list = h("div", { "class": "bw-launcher__list" });
     var none = h("p", { "class": "bw-launcher__none", hidden: true }, "No apps match.");
-    var close = h("form", { method: "dialog" }, Button({ icon: "close", iconOnly: true, size: "sm", ariaLabel: "Close", type: "submit" }));
-    var dlg = h("dialog", { "class": "bw-launcher", "aria-label": "Apps" }, [
-      h("div", { "class": "bw-launcher__head" }, [input, close]),
+    var dlg = Dialog({ label: "Apps", className: "bw-launcher" }, [
+      h("div", { "class": "bw-launcher__head" }, [input, closeButton()]),
       list,
       h("p", { "class": "bw-launcher__foot" }, [h("kbd", null, "↑"), h("kbd", null, "↓"), " move · ", h("kbd", null, "Enter"), " open · ", h("kbd", null, "/"), " or ", h("kbd", null, "⌘K"), " from any page"])
     ]);
-    doc.body.appendChild(dlg);
     var rows = [], groups = [], active = null, loaded = null;
     function say(kids) { list.replaceChildren(h("p", { "class": "bw-launcher__none" }, kids)); }
     function render(data) {
@@ -422,7 +474,6 @@
         if (e.metaKey || e.ctrlKey) root.open(href, "_blank", "noopener"); else root.location.href = href;
       }
     });
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
     function open() {
       if (dlg.open) return;
       input.value = "";
@@ -431,13 +482,27 @@
       dlg.showModal();
       input.focus();
     }
+    return (launcher = { open: open, dialog: dlg });
+  }
+  /* "/" and Ctrl/Cmd+K open the launcher from the moment a Header with apps is on the
+     page; the dialog itself is built on first use. Off while another dialog is open. */
+  function otherModal() {
+    try { return doc.querySelector("dialog:modal:not(.bw-launcher)"); }
+    catch (e) { return doc.querySelector("dialog[open]:not(.bw-launcher)"); } /* no :modal support */
+  }
+  var shortcutSource = null;
+  function wireAppsShortcut(source) {
+    if (shortcutSource || !doc.addEventListener) return;
+    shortcutSource = source;
     doc.addEventListener("keydown", function (e) {
       var el = e.target, typing = el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
       var cmdK = e.key && e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey;
       var slash = e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey;
-      if (cmdK || slash) { e.preventDefault(); if (dlg.open) dlg.close(); else open(); }
+      if (!(cmdK || slash) || otherModal()) return;
+      e.preventDefault();
+      var l = Launcher(shortcutSource);
+      if (l.dialog.open) l.dialog.close(); else l.open();
     });
-    return (launcher = { open: open, dialog: dlg });
   }
   function appsButton(source, menuItem) {
     var b = menuItem
@@ -537,6 +602,7 @@
     bar.appendChild(Wordmark({ href: p.home || HOME }));
     var apps = p.apps === false ? null : typeof p.apps === "string" ? p.apps : APPS;
     bar.appendChild(Nav({ items: p.nav, label: p.navLabel, account: p.account, signIn: p.signIn, apps: apps }));
+    if (apps) wireAppsShortcut(apps);
     wireDropdowns();
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
     head.appendChild(bar);
@@ -581,9 +647,9 @@
     version: "1.0.0",
     icons: Object.keys(D.icons),
     Mark: Mark, Wordmark: Wordmark, Strip: Strip, Prompt: Prompt, Whoami: Whoami, Header: Header,
-    Button: Button, Status: Status, Count: Count, Field: Field, Panel: Panel, Rows: Rows,
+    Button: Button, Status: Status, Count: Count, Field: Field, Panel: Panel, Dialog: Dialog, Rows: Rows,
     AppTile: AppTile, Icon: Icon, ThemeToggle: ThemeToggle, Skyline: Skyline,
     openApps: function (source) { Launcher(source || APPS).open(); },
-    theme: theme, whoami: whoami, init: init, mount: mount
+    confirm: confirmDialog, theme: theme, whoami: whoami, init: init, mount: mount
   };
 })(typeof window !== "undefined" ? window : this);

@@ -58,6 +58,34 @@ export interface FieldProps {
   autocomplete?: string; onInput?: (e: Event) => void;
 }
 export interface PanelProps { role?: Sig | 'red'; title?: string }
+export interface DialogAction {
+  label: string; value?: string; variant?: ButtonProps['variant']; icon?: string; disabled?: boolean; autofocus?: boolean;
+  /** Runs before the dialog closes; call e.preventDefault() to keep it open. */
+  onClick?: (e: MouseEvent) => void;
+}
+export interface DialogProps {
+  /** The heading; without one, give a label. */
+  title?: string; label?: string;
+  /** Adds a rule-weight top border in a role color: 'red' to destroy, 'amber' for attention. */
+  role?: Sig | 'red' | 'sig';
+  /** Buttons at the bottom right, safe choice first. Each closes the dialog with its value (default: its label). */
+  actions?: (DialogAction | HTMLElement)[];
+  /** false hides the close button in the head. */
+  close?: boolean;
+  /** false keeps Escape and backdrop clicks from closing it. */
+  dismiss?: boolean;
+  /** false leaves it unattached; otherwise it is appended to the body. */
+  mount?: boolean;
+  className?: string;
+  onClose?: (returnValue: string) => void;
+}
+export interface ConfirmOptions {
+  title?: string; message?: string | Node;
+  /** The verb on the confirm button, e.g. "Delete backup". */
+  confirm?: string; cancel?: string;
+  /** Default true: a red rule and a danger button. false: an amber rule and a primary button. */
+  danger?: boolean; role?: DialogProps['role'];
+}
 export interface RowItem { name: string; host?: string; state?: StatusProps['state']; stateLabel?: string; count?: number | string; href?: string; tile?: boolean; icon?: string }
 export interface RowsProps { rows: RowItem[] }
 export interface AppTileProps { name?: string; icon?: string }
@@ -82,6 +110,10 @@ export interface BridgewaterNamespace {
   Count(p?: CountProps): HTMLElement;
   Field(p?: FieldProps): HTMLElement & { control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement };
   Panel(p?: PanelProps, children?: Children): HTMLElement;
+  /** A modal dialog, appended to the body; open it with showModal(). */
+  Dialog(p?: DialogProps, children?: Children): HTMLDialogElement;
+  /** Asks before an action; resolves true only on the confirm button. The dialog removes itself. */
+  confirm(o?: ConfirmOptions | string): Promise<boolean>;
   Rows(p: RowsProps): HTMLElement;
   AppTile(p?: AppTileProps): HTMLElement;
   Icon(p: IconProps): SVGSVGElement;
