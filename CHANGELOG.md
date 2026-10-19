@@ -7,6 +7,8 @@ Each release, newest first. Color changes name the token and the old and new val
 - Every SVG in `assets/` (logos, favicons, icons, illustrations), `site.webmanifest.json` and the asset READMEs are generated from templates in `assets-src/` that name tokens, so a color change in `tokens.json` reaches them on `npm run build`, and `npm run check` fails if they drift.
 - New illustration shades in `tokens.json`: `quiet` (`#b8cacd` light, `#28474c` dark) and `quiet-strong` (`#8aa3a6`, `#3e6268`), the far ridge and circuit tile greys that were hardcoded. They are not CSS variables.
 - The PNG favicons and icons are checked against `assets-src/png-colors.json`: the build fails when a color they were drawn with changes, until they are re-rendered. `npm run pngs` re-renders all eight from SVG templates (`app-icon.svg`, `app-icon-maskable.svg`, `apple-touch-icon.svg`, `og-image.svg`, `favicon.svg`) and records their colors. Templates can inline another with `{include:Folder/file.svg}`.
+- Per-hue PNGs: `assets/Favicons/<hue>/` (`green`, `purple`, `amber`, `orange`, `pink`) holds `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` and `og-image.png` in that signature, plus the SVGs they are drawn from, so a non-teal site copies its folder instead of recoloring the teal set. `npm run pngs` renders them; `png-colors.json` now records colors per hue and `npm run check` guards each set.
+- The logo, illustration and favicon templates draw with `{sig}` and `{sig-bright}` instead of `{teal}` and `{teal-bright}`; the teal outputs are unchanged.
 
 ## 1.0.0
 
