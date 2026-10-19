@@ -33,8 +33,20 @@
   --sig-bright: var(--teal-bright);
   --sig-tint: var(--teal-tint);
   --on-sig: var(--on-fill);
-  --font-sans: "Fira Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "Fira Sans", "Fira Sans Fallback", system-ui, sans-serif;
+  --font-mono: "Fira Code", "Fira Code Fallback", ui-monospace, Consolas, monospace;
+  /* Type styles as font shorthands: font: var(--type-body). Sizes and leading from tokens.json. */
+  --type-display: 600 44px/48px var(--font-sans);
+  --type-h1: 600 32px/38px var(--font-sans);
+  --type-h2: 600 24px/30px var(--font-sans);
+  --type-h3: 600 18px/26px var(--font-sans);
+  --type-body: 400 16px/26px var(--font-sans);
+  --type-body-strong: 600 16px/26px var(--font-sans);
+  --type-small: 400 14px/22px var(--font-sans);
+  --type-label: 500 14px/20px var(--font-sans);
+  --type-mono: 400 14px/22px var(--font-mono);
+  --type-mono-small: 400 12.5px/18px var(--font-mono);
+  --type-prompt: 500 14px/22px var(--font-mono);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

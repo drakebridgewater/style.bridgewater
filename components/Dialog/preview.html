@@ -1,0 +1,28 @@
+<!-- @dsCard group="Surfaces" height=430 subtitle="Modal shell and confirm() for destructive actions" -->
+<div id="root" style="padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px 32px;align-items:start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function lab(t){var l=document.createElement('span');l.className='bw-mono bw-comment';l.style.fontSize='12.5px';l.style.lineHeight='18px';l.textContent=t;return l;}
+function cell(node,label){var c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0';c.appendChild(node);c.appendChild(lab(label));r.appendChild(c);return c;}
+/* Shown in place, not as a modal, so the card can render them; the buttons open the real thing. */
+function still(d){d.setAttribute('open','');d.style.cssText='position:static;margin:0;width:100%';return d;}
+function code(t){var c=document.createElement('code');c.textContent=t;return c;}
+function p(kids){var e=document.createElement('p');kids.forEach(function(k){e.append(k);});return e;}
+
+cell(still(B.Dialog({mount:false,title:'Delete backup?',role:'red',actions:[{label:'Cancel'},{label:'Delete backup',variant:'danger'}]},
+  p(['The backup ',code('nas-2026-10-17'),' and its 12 services will be removed from the NAS. This cannot be undone.'])) ),'confirm(): role red, danger button');
+cell(still(B.Dialog({mount:false,title:'Rename service',actions:[{label:'Cancel'},{label:'Save',variant:'primary'}]},
+  B.Field({label:'Hostname',value:'plex.bridgewater.digital',mono:true,hint:'Links to the old name stop working.'}))),'Dialog with a field, no role');
+cell(still(B.Dialog({mount:false,title:'Restart nas?',role:'amber',actions:[{label:'Cancel'},{label:'Restart nas',variant:'primary'}]},
+  p(['3 people are streaming from it right now. They will be cut off for about 2 minutes.']))),'confirm({ danger: false }): role amber');
+
+var out=document.createElement('span');out.className='bw-mono bw-comment';
+var row=document.createElement('div');row.className='bw-cluster';
+row.append(
+  B.Button({label:'Delete backup',variant:'danger',onClick:function(){B.confirm({title:'Delete backup?',message:'The backup and its 12 services will be removed from the NAS. This cannot be undone.',confirm:'Delete backup'}).then(function(ok){out.textContent='confirm() → '+ok;});}}),
+  B.Button({label:'Restart nas',onClick:function(){B.confirm({title:'Restart nas?',message:'3 people are streaming from it right now.',confirm:'Restart nas',danger:false}).then(function(ok){out.textContent='confirm() → '+ok;});}}),
+  out);
+cell(row,'live: opens the modal');
+})();
+</script>
