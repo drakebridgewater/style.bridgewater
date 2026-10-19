@@ -45,13 +45,17 @@ function validate() {
   for (const s of color.signatures) for (const v of Object.values(s.tokens)) resolve(ref(v), themes[0]);
 }
 
+// Every theme block declares its scheme as well as its tokens, so the surfaces the browser
+// paints itself (dialog and form-control defaults, scrollbars, ::selection, autofill) follow
+// the theme instead of staying light underneath dark tokens.
 function themeVars(theme, indent) {
-  return color.tokens
-    .map((t) => {
+  return [
+    `${indent}color-scheme: ${theme};`,
+    ...color.tokens.map((t) => {
       const v = typeof t.value === 'object' ? t.value[theme] : t.value;
       return `${indent}--${t.name}: ${cssValue(v)};`;
-    })
-    .join('\n');
+    }),
+  ].join('\n');
 }
 
 function tokensCss() {
