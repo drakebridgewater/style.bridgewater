@@ -11,7 +11,7 @@ The shared look of every `*.bridgewater.digital` site: color tokens, base styles
 
 Each hue is a role, the same on every site. A color that carries no meaning is `ink` or grey.
 
-`tokens.json` is the one source of truth for color. Every other copy (`tokens.css`, `tokens.mjs`, `components/bridgewater.css` and the table below) is generated from it by `npm run build`, and CI fails if they drift. To change the scheme, edit `tokens.json`, run `npm run build`, and release a new version (see [Releasing](#releasing)); every app picks it up on its next update.
+`tokens.json` is the one source of truth for color. Every other copy (`tokens.css`, `tokens.mjs`, `components/bridgewater.css`, the table below, and every SVG in `assets/`, made from the templates in `assets-src/`) is generated from it by `npm run build`, and CI fails if they drift. The PNGs in `assets/Favicons` are the one exception: the build flags them when a color they use moves, and `assets-src/README.md` says how to re-render them. To change the scheme, edit `tokens.json`, run `npm run build`, and release a new version (see [Releasing](#releasing)); every app picks it up on its next update.
 
 | Token | Role |
 |---|---|
@@ -86,6 +86,13 @@ Signatures, set with `data-sig` on `html` or `Bridgewater.init({ sig })`:
 | `amber` | `amber-text` | `amber` | `amber` | `amber-tint` | `on-bright` | audible. Amber fills carry on-bright text; amber words use amber-text. |
 | `orange` | `orange` | `orange` | `orange-bright` | `orange-tint` | `on-fill` | Orange sites. |
 | `pink` | `pink-text` | `pink-text` | `pink` | `pink-tint` | `on-fill` | jordan sites. Words and the button use pink-text; the strip and dot stay pink. |
+
+Illustration shades, for the static files in `assets/` only (not CSS variables):
+
+| Shade | Light | Dark | Use |
+|---|---|---|---|
+| `quiet` | `#b8cacd` | `#28474c` | Illustration only, never UI: the far ridge of the Hood skyline and the circuit tile traces. Quieter than line-strong; not a CSS variable. |
+| `quiet-strong` | `#8aa3a6` | `#3e6268` | Illustration only, never UI: the vias of the circuit tile, between quiet and line-strong. Not a CSS variable. |
 <!-- colors:end -->
 
 ## Type
@@ -121,7 +128,7 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 - The mark is Mt. Hood drawn as a single line, its summit a pad, with a Y of circuit trace running down the face to two vias. Use `Mark` or `assets/Logos`. Use the full mark at 24px and above; below that use the favicon form (`assets/Favicons/favicon.svg`: ridge and summit dot only).
 - The logotype is monoline geometric lowercase. The dot between the words is a solder point, a solid dot in a pad, with a trace to the open dot of each `i` and, beside the mark, to the solid summit. In code use `Wordmark` so the traces follow the site's signature. Static files in `assets/Logos` are teal (light) or bright teal (dark); pick the `-dark` file on dark grounds. Leave clear space equal to the width of the solder point on every side.
 - Favicons: `favicon.svg` plus `favicon-green|purple|amber|orange|pink.svg` for other sites, PNG sizes for fallbacks, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `og-image.png`, `site.webmanifest.json`.
-- Icons are 24px, 1.75 stroke, round caps and joins, outline only (`Icon`). Static SVGs in `assets/Icons` are single-ink `#14282b`; in code `Icon` follows `currentColor`. Themes in the set: outdoors (`hood`, `mountain`, `tree`, `tent`, `compass`, `trail`, `water`, `bridge`), family (`home`, `family`), electronics (`chip`, `circuit`, `server`, `plug`, `wifi`, `terminal`, `bolt`) and interface.
+- Icons are 24px, 1.75 stroke, round caps and joins, outline only (`Icon`). Static SVGs in `assets/Icons` are single-ink, light `ink`; in code `Icon` follows `currentColor`. Themes in the set: outdoors (`hood`, `mountain`, `tree`, `tent`, `compass`, `trail`, `water`, `bridge`), family (`home`, `family`), electronics (`chip`, `circuit`, `server`, `plug`, `wifi`, `terminal`, `bolt`) and interface.
 - Real app icons stay untinted. An app without one gets a letter tile (`AppTile`) in `sig-fill`.
 - The skyline (`Skyline`, `assets/Illustration/hood-skyline*.svg`) and `circuit-tile*.svg` are the only decoration: use the skyline once per site at the foot of a home or landing page, the tile as a faint background at most.
 

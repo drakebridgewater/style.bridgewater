@@ -7,3 +7,5 @@ These static files are fixed-ink (an `<img>` cannot inherit color). In code use 
 - Electronics: `chip`, `circuit`, `server`, `plug`, `wifi`, `terminal`, `bolt`.
 - Interface: `sun`, `moon`, `lock`, `globe`, `check`, `alert`, `close`, `arrow-right`, `external`, `grid`.
 - Outline only, never filled except the summit and signal dots. Add new icons on the same grid and stroke.
+
+Generated from `assets-src/Icons/` by `npm run build`: edit the templates there, not these files.

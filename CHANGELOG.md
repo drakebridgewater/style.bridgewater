@@ -2,6 +2,12 @@
 
 Each release, newest first. Color changes name the token and the old and new value.
 
+## Unreleased (minor)
+
+- Every SVG in `assets/` (logos, favicons, icons, illustrations), `site.webmanifest.json` and the asset READMEs are generated from templates in `assets-src/` that name tokens, so a color change in `tokens.json` reaches them on `npm run build`, and `npm run check` fails if they drift.
+- New illustration shades in `tokens.json`: `quiet` (`#b8cacd` light, `#28474c` dark) and `quiet-strong` (`#8aa3a6`, `#3e6268`), the far ridge and circuit tile greys that were hardcoded. They are not CSS variables.
+- The PNG favicons and icons are checked against `assets-src/png-colors.json`: the build fails when a color they were drawn with changes, until they are re-rendered. `npm run pngs` re-renders the three small favicons.
+
 ## 1.0.0
 
 - First versioned release. `tokens.json` is the single source of truth for color; `tokens.css`, `tokens.mjs`, `components/bridgewater.css` and the README color table are generated from it.

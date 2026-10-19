@@ -35,7 +35,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
-    "version": "node scripts/build.mjs && git add tokens.css tokens.mjs tokens.d.mts components/bridgewater.css README.md"
+    "version": "node scripts/build.mjs && git add tokens.css tokens.mjs tokens.d.mts components/bridgewater.css README.md assets assets-src",
+    "pngs": "for n in 16 32 48; do rsvg-convert -w $n -h $n assets/Favicons/favicon.svg -o assets/Favicons/favicon-$n.png; done"
   },
   "engines": {
     "node": ">=18"

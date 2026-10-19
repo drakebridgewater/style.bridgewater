@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Builds every color output from tokens.json, the one source of truth.
-//   node scripts/build.mjs          write the outputs
-//   node scripts/build.mjs --check  exit 1 if any output is out of date (CI)
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+//   node scripts/build.mjs                  write the outputs
+//   node scripts/build.mjs --check          exit 1 if any output is out of date (CI)
+//   node scripts/build.mjs --pngs-rendered  record that the PNGs were re-rendered with today's colors
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -16,7 +17,9 @@ const GENERATED = 'Generated from tokens.json by scripts/build.mjs. Do not edit;
 const themes = color.themes.map((t) => t.id);
 const ref = (v) => (typeof v === 'string' && /^\{.+\}$/.test(v) ? v.slice(1, -1) : null);
 const cssValue = (v) => (ref(v) ? `var(--${ref(v)})` : v);
-const byName = Object.fromEntries(color.tokens.map((t) => [t.name, t]));
+// Illustration shades are colors for the static assets only: they resolve like tokens but are not CSS variables.
+const illustration = color.illustration ?? [];
+const byName = Object.fromEntries([...color.tokens, ...illustration].map((t) => [t.name, t]));
 
 // The hex a token resolves to in a theme, following {alias} references.
 function resolve(name, theme, seen = []) {
@@ -29,7 +32,10 @@ function resolve(name, theme, seen = []) {
 }
 
 function validate() {
-  for (const t of color.tokens) {
+  const names = [...color.tokens, ...illustration].map((t) => t.name);
+  const dup = names.find((n, i) => names.indexOf(n) !== i);
+  if (dup) throw new Error(`Color token ${dup} is defined twice`);
+  for (const t of [...color.tokens, ...illustration]) {
     for (const theme of themes) {
       const hex = resolve(t.name, theme);
       if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error(`${t.name} (${theme}) is ${hex}: use lowercase #rrggbb`);
@@ -150,9 +156,97 @@ function readmeTable(readme) {
     `| \`data-sig\` | ${sigCols.map((k) => `\`${k}\``).join(' | ')} | Site |`,
     `|---|${sigCols.map(() => '---|').join('')}---|`,
     ...sigRows,
+    ...(illustration.length
+      ? [
+          '',
+          'Illustration shades, for the static files in `assets/` only (not CSS variables):',
+          '',
+          `| Shade | ${color.themes.map((t) => t.name).join(' | ')} | Use |`,
+          `|---|${themes.map(() => '---|').join('')}---|`,
+          ...illustration.map((t) => `| \`${t.name}\` | ${themes.map((th) => cell(t.name, th)).join(' | ')} | ${t.usage.replace(/\|/g, '\\|')} |`),
+        ]
+      : []),
     end,
   ].join('\n');
   return readme.slice(0, a) + table + readme.slice(b + end.length);
+}
+
+// Static assets. Every file in assets-src/<folder>/ is a template: {token} becomes that token's hex in the
+// output's theme, {token@theme} pins a theme. The folder decides which files a template makes:
+const ASSET_SRC = 'assets-src';
+const [light, dark] = themes;
+const withSuffix = (file, suffix) => file.replace(/(\.[a-z]+)$/, `${suffix}$1`);
+function assetJobs(dir, file) {
+  const path = `${dir}/${file}`;
+  if (file.endsWith('.md')) return [{ out: path, theme: light }];
+  // Logos and Illustration: one file per theme, name.svg and name-dark.svg.
+  if (dir === 'Logos' || dir === 'Illustration')
+    return themes.map((th) => ({ out: th === light ? path : withSuffix(path, `-${th}`), theme: th }));
+  // Icons: fixed ink on the light page.
+  if (dir === 'Icons') return [{ out: path, theme: light }];
+  // Favicons: a dark tile. favicon.svg comes once per signature hue: favicon.svg (teal), favicon-pink.svg, ...
+  if (dir === 'Favicons') {
+    if (file !== 'favicon.svg') return [{ out: path, theme: dark }];
+    return color.signatures.map((s, i) => ({ out: i ? withSuffix(path, `-${s.id}`) : path, theme: dark, sig: s }));
+  }
+  throw new Error(`${ASSET_SRC}/${dir} has no rule in assetJobs`);
+}
+
+function renderAsset(template, { theme, sig }, where) {
+  return template.replace(/\{([a-z][a-z0-9-]*)(?:@([a-z]+))?\}/g, (_, name, pinned) => {
+    const th = pinned ?? theme;
+    if (!themes.includes(th)) throw new Error(`${where}: unknown theme in {${name}@${pinned}}`);
+    return resolve(sig && sig.tokens[name] ? ref(sig.tokens[name]) : name, th);
+  });
+}
+
+// An SVG may carry a C2PA provenance block from the tool that first wrote it. Carry it over so a rebuild
+// with unchanged colors is byte-identical. After a color change its content hash no longer matches, which
+// is what C2PA readers should report: the file was changed after it was signed.
+function keepProvenance(svg, current) {
+  const m = current?.match(/^<svg[^>]*?( xmlns:c2pa="[^"]*")>(<metadata>[\s\S]*?<\/metadata>)/);
+  return m ? svg.replace(/^<svg([^>]*)>/, `<svg$1${m[1]}>${m[2]}`) : svg;
+}
+
+function assets() {
+  const out = {};
+  for (const dir of readdirSync(join(root, ASSET_SRC), { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    for (const file of readdirSync(join(root, ASSET_SRC, dir.name)).sort()) {
+      const template = read(`${ASSET_SRC}/${dir.name}/${file}`);
+      for (const job of assetJobs(dir.name, file)) {
+        const path = `assets/${job.out}`;
+        if (out[path]) throw new Error(`${path} is made by two templates`);
+        const current = existsSync(join(root, path)) ? read(path) : null;
+        const content = renderAsset(template, job, `${ASSET_SRC}/${dir.name}/${file}`);
+        out[path] = file.endsWith('.svg') ? keepProvenance(content, current) : content;
+      }
+    }
+  }
+  // Every SVG and JSON under assets/ must come from a template, or a color change would miss it.
+  for (const dir of readdirSync(join(root, 'assets'), { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    for (const file of readdirSync(join(root, 'assets', dir.name))) {
+      const path = `assets/${dir.name}/${file}`;
+      if (/\.(svg|json)$/.test(file) && !out[path])
+        throw new Error(`${path} has no template in ${ASSET_SRC}/. Move it there with {token} placeholders.`);
+    }
+  }
+  return out;
+}
+
+// The PNGs are drawn by hand from the SVGs (see assets-src/README.md), so the build cannot remake them.
+// assets-src/png-colors.json records the colors they were drawn with; if a token moves, the build says so.
+function stalePngs() {
+  const stamp = JSON.parse(read(`${ASSET_SRC}/png-colors.json`));
+  const now = Object.fromEntries(Object.keys(stamp.colors).map((name) => [name, resolve(name, stamp.theme)]));
+  const moved = Object.keys(now).filter((name) => now[name] !== stamp.colors[name]);
+  if (process.argv.includes('--pngs-rendered') && moved.length) {
+    writeFileSync(join(root, `${ASSET_SRC}/png-colors.json`), `${JSON.stringify({ ...stamp, colors: now }, null, 2)}\n`);
+    console.log(`wrote ${ASSET_SRC}/png-colors.json`);
+    return [];
+  }
+  return moved.map((name) => `${name} (${stamp.theme}) ${stamp.colors[name]} -> ${now[name]}`);
 }
 
 validate();
@@ -163,6 +257,7 @@ const outputs = {
   'tokens.d.mts': tokensDts(),
   'components/bridgewater.css': `${css}\n${read('components/bundle.css')}`,
   'README.md': readmeTable(read('README.md')),
+  ...assets(),
 };
 
 const check = process.argv.includes('--check');
@@ -176,8 +271,13 @@ for (const [path, content] of Object.entries(outputs)) {
     console.log(`wrote ${path}`);
   }
 }
-if (stale.length) {
-  console.error(`Out of date with tokens.json: ${stale.join(', ')}\nRun npm run build and commit the result.`);
-  process.exit(1);
+const pngs = stalePngs();
+if (stale.length) console.error(`Out of date with tokens.json: ${stale.join(', ')}\nRun npm run build and commit the result.`);
+if (pngs.length) {
+  console.error(
+    `The PNGs in assets/Favicons were drawn with colors that have since changed: ${pngs.join(', ')}.\n` +
+      'Re-render them (see assets-src/README.md), then run npm run build -- --pngs-rendered.',
+  );
 }
+if (stale.length || pngs.length) process.exit(1);
 if (check) console.log('All outputs match tokens.json.');

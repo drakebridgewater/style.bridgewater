@@ -7,3 +7,5 @@ All files are fixed-ink: an `<img>` cannot inherit color. Light-ground files use
 - `bridgewater-wordmark*.svg`: logotype only, from 20px tall.
 - `bridgewater-mark*.svg`: the Hood mark alone, from 24px; below that use `Favicons/favicon.svg`.
 - Leave clear space equal to the width of the solder point on every side, and keep the trace clear of other content. Do not recolor, outline or add a tile.
+
+Generated from `assets-src/Logos/` by `npm run build`: edit the templates there, not these files.

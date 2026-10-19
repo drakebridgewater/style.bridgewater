@@ -18,3 +18,5 @@ Head snippet, with the files in the site root:
 ```
 
 For a legacy `favicon.ico`: `magick favicon-16.png favicon-32.png favicon-48.png favicon.ico`.
+
+Generated from `assets-src/Favicons/` by `npm run build`: edit the templates there, not these files.
