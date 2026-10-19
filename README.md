@@ -11,6 +11,8 @@ The shared look of every `*.bridgewater.digital` site: color tokens, base styles
 
 Each hue is a role, the same on every site. A color that carries no meaning is `ink` or grey.
 
+`tokens.json` is the one source of truth for color. Every other copy (`tokens.css`, `tokens.mjs`, `components/bridgewater.css` and the table below) is generated from it by `npm run build`, and CI fails if they drift. To change the scheme, edit `tokens.json`, run `npm run build`, and release a new version (see [Releasing](#releasing)); every app picks it up on its next update.
+
 | Token | Role |
 |---|---|
 | `ink` | Text and the header rule |
@@ -31,6 +33,60 @@ Each hue is a role, the same on every site. A color that carries no meaning is `
 - Put text on `page`, `panel` or a `*-tint`; all hold 4.5:1 in both themes. Marks (field borders, focus rings, dots) hold 3:1: borders use `line-strong`.
 - Unavailable items turn grey (`panel` ground, `comment` text). Never lower opacity.
 - Status always carries a word as well as a color: `public`, `private`, `attention`, `down`.
+- Apps use the tokens, never the hex values: `color: var(--teal)`, not `#00748a`. A hex copied into an app does not change when the scheme does.
+
+### Every color token
+
+<!-- colors:start -->
+<!-- Generated from tokens.json by scripts/build.mjs. Do not edit; change tokens.json and run npm run build. -->
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `page` | `#fafcfc` | `#0a1b1e` | Page background. Every text color below is checked on it. Cool white and deep teal-black; never cream, beige or inverted light. |
+| `panel` | `#eef4f5` | `#0f2428` | Neutral sunken ground for code blocks and quiet groups. Ink, comment, soft and every role text color hold 4.5:1 on it. |
+| `line` | `#e4ebec` | `#1c373c` | Hairlines between rows and sections. Decorative only: never carries meaning, never text. |
+| `line-strong` | `#6f8a8d` | `#5f8389` | Field borders, checkbox outlines, secondary button borders. Non-text mark: 3.3:1 or better on page, panel and every tint in both themes. |
+| `ink` | `#14282b` | `#e6f0f1` | Body text, headings, the header rule. 14.9:1 on page, 13.8:1 on panel (light); 15.2:1 on page (dark). |
+| `comment` | `#576e71` | `#92b0b4` | Secondary text and labels on page, panel and every tint. 5.3:1 on page (light), 7.7:1 (dark). |
+| `soft` | `#4e6b6e` | `#a4c0c3` | Secondary prose: longer supporting paragraphs. 5.6:1 on page (light), 9.2:1 (dark). |
+| `teal` | `#00748a` | `#38c3dc` | Role: links and private routes. Text-safe on page and every tint (5.3:1 light, 8.4:1 dark). The Bridgewater signature hue. |
+| `green` | `#007b52` | `#3fd69b` | Role: public, OK, selected. Text-safe on page and every tint (5.2:1 light, 9.5:1 dark). |
+| `purple` | `#5b4be0` | `#a99cff` | Role: counts and section numbers, set in mono. Text-safe on page and every tint (5.8:1 light, 7.5:1 dark). |
+| `amber-text` | `#916600` | `#f2b53a` | Role: needs attention. The text-safe amber (5.0:1 on page, 4.6:1 on panel, light; 9.6:1 dark). Use it for words and dots; amber below is for fills. |
+| `orange` | `#b64914` | `#ff8d57` | Role: down, failed. Text-safe on page and every tint (5.2:1 light, 7.7:1 dark). |
+| `red` | `#c0282d` | `#ff6b6b` | Role: destructive and wrong. The Delete button, an invalid field, a message that something cannot be undone. It is what you did or must fix; orange stays for what the system did (down, failed). Text-safe on page and every tint (5.7:1 on page, 5.3:1 on panel, 5.2:1 on its tint, light; 6.4:1 dark). Never a signature. |
+| `pink` | `#e0457b` | `#ff7fa9` | Signature of jordan sites, as a fill and mark: strip, wordmark dot, panel rule. 3.8:1 on the light page, so never light-theme text; use pink-text for words. In dark it passes as text too (7.5:1). |
+| `pink-text` | `#c4285f` | `#ff7fa9` | Role: jordan signature, the text-safe pink. 5.3:1 on page and 4.95:1 on panel and pink-tint (light); the same as pink in dark (7.5:1). Used for the prompt path, links and the primary button fill on pink sites, with on-fill text (5.5:1 light). |
+| `amber` | `#d99a00` | `#f2b53a` | Fill only, for amber-signature sites: strip and primary button, always under ink text (6.3:1 light). 2.4:1 on the light page by design, so it is never text or a thin line; amber words and dots use amber-text (5.0:1). |
+| `teal-bright` | `#0087a0` | `#4fd3ea` | Fill and mark only: the strip end, wordmark dot, logo summit. 4.1:1 on the light page, which clears the 3:1 mark rule but is not a text color; text uses teal (5.3:1). |
+| `green-bright` | `#00a36c` | `#52e0a8` | Fill and mark only: strip end and wordmark dot on green sites. 3.2:1 on the light page, which clears the 3:1 mark rule but is not a text color; text uses green. |
+| `orange-bright` | `#e86a2c` | `#ff9d6c` | Fill and mark only: strip end and wordmark dot on orange sites. 3.1:1 on the light page, which clears the 3:1 mark rule but is not a text color; text uses orange. |
+| `teal-tint` | `#ebf4f5` | `#103339` | Panel ground for the one thing that stands apart, in the teal role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it. |
+| `green-tint` | `#ebf4f2` | `#113530` | Panel ground for the one thing that stands apart, in the green role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it. |
+| `purple-tint` | `#f0f1fa` | `#202d3e` | Panel ground for the one thing that stands apart, in the purple role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it. |
+| `amber-tint` | `#f8f6ed` | `#2a3122` | Panel ground for the one thing that stands apart, in the amber role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it. |
+| `orange-tint` | `#f6f1ee` | `#2c2b26` | Panel ground for the one thing that stands apart, in the orange role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it. |
+| `red-tint` | `#f7eff0` | `#2c2629` | Panel ground for the one thing that stands apart, in the red role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it (worst: amber-text, 4.52 light). |
+| `pink-tint` | `#f8f1f4` | `#2c2931` | Panel ground for the one thing that stands apart, in the pink role (6% in light, 14% in dark). Ink, comment, soft and all role text colors hold 4.5:1 on it. |
+| `on-fill` | `#ffffff` | `#06161a` | Text on teal, green, purple and orange fills (button labels). 5.3 to 5.9:1 in light; 7.8 to 9.9:1 on the bright dark fills. |
+| `on-bright` | `#14282b` | `#06161a` | Text on amber and pink fills (ink in both themes: dark text on light fills, near-black on the dark theme's bright fills). 6.3:1 on amber light; pink light measures 3.9:1, see DESIGN. |
+| `sig` | `#00748a` (teal) | `#38c3dc` (teal) | Signature as text: the prompt path, links on a signature site. Aliases the site's role color; override with data-sig on html. |
+| `sig-fill` | `#00748a` (teal) | `#38c3dc` (teal) | Signature as a fill that carries text: primary button, letter tile. Pair with on-sig. |
+| `sig-bright` | `#0087a0` (teal-bright) | `#4fd3ea` (teal-bright) | Signature as a pure mark: strip end, wordmark dot, summit dot. No text on it. |
+| `sig-tint` | `#ebf4f5` (teal-tint) | `#103339` (teal-tint) | Signature panel ground. |
+| `on-sig` | `#ffffff` (on-fill) | `#06161a` (on-fill) | Text on sig-fill. |
+
+Signatures, set with `data-sig` on `html` or `Bridgewater.init({ sig })`:
+
+| `data-sig` | `sig` | `sig-fill` | `sig-bright` | `sig-tint` | `on-sig` | Site |
+|---|---|---|---|---|---|---|
+| `teal` | `teal` | `teal` | `teal-bright` | `teal-tint` | `on-fill` | bridgewater.digital, the root site. The default. |
+| `green` | `green` | `green` | `green-bright` | `green-tint` | `on-fill` | Green sites. |
+| `purple` | `purple` | `purple` | `purple` | `purple-tint` | `on-fill` | Purple sites. Purple has no bright strength, so its mark is purple itself. |
+| `amber` | `amber-text` | `amber` | `amber` | `amber-tint` | `on-bright` | audible. Amber fills carry on-bright text; amber words use amber-text. |
+| `orange` | `orange` | `orange` | `orange-bright` | `orange-tint` | `on-fill` | Orange sites. |
+| `pink` | `pink-text` | `pink-text` | `pink` | `pink-tint` | `on-fill` | jordan sites. Words and the button use pink-text; the strip and dot stay pink. |
+<!-- colors:end -->
 
 ## Type
 
@@ -69,11 +125,21 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 - Real app icons stay untinted. An app without one gets a letter tile (`AppTile`) in `sig-fill`.
 - The skyline (`Skyline`, `assets/Illustration/hood-skyline*.svg`) and `circuit-tile*.svg` are the only decoration: use the skyline once per site at the foot of a home or landing page, the tile as a faint background at most.
 
-## Using it
+## Using it in another app
+
+Install it from GitHub, pinned to a major version. Only tagged releases are installed, never whatever is on `main`:
+
+```bash
+npm install github:drakebridgewater/style.bridgewater#semver:^1
+```
+
+To take the latest colors and components, run the same command again: it moves to the newest `1.x` release and records the exact commit in the lockfile. A `2.0.0` release is never picked up until you change `^1` to `^2`.
+
+Then load the stylesheet and the components. `bridgewater.css` is `tokens.css` and `bundle.css` together, and expects the fonts in `fonts/` next to it, so serve `node_modules/@drakebridgewater/style/components/` as-is (or copy it into your static folder in your build):
 
 ```html
-<link rel="stylesheet" href="/bridgewater.css"> <!-- tokens.css + bundle.css, concatenated -->
-<script src="/bundle.js"></script>
+<link rel="stylesheet" href="/brand/bridgewater.css"> <!-- tokens.css + bundle.css; fonts in /brand/fonts/ -->
+<script src="/brand/bundle.js"></script>
 <script>
   Bridgewater.init({ sig: 'teal' }); // sets data-sig; sets data-theme from the saved choice or prefers-color-scheme
   const { Strip, Wordmark, Prompt, Panel, Rows, Status, Button, mount } = Bridgewater;
@@ -83,7 +149,34 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 </script>
 ```
 
-The fonts are self-hosted: serve `components/fonts/` as `/fonts/`, next to `bridgewater.css`. It holds Fira Sans 400, 500 and 600 and the variable Fira Code, latin and latin-ext only, under the SIL Open Font License. Nothing loads from Google, so LAN-only apps keep their type when the internet is down. Until Fira arrives, text shows in a local Arial or Menlo sized to Fira's widths, so the page does not reflow. That stand-in is a loading fallback, not a typeface choice.
+With a bundler, import the CSS instead: `import '@drakebridgewater/style/bridgewater.css'`.
+
+Where a color is needed outside CSS (a chart library, a canvas, a native app, an email), read it from the package rather than copying the hex:
+
+```js
+import { colors, sig } from '@drakebridgewater/style/tokens';
+colors.light.teal;              // '#00748a'
+colors.dark.orange;             // '#ff8d57'
+sig('pink', 'sig-fill', 'dark'); // the pink site's button fill in dark
+```
+
+Apps in other languages read `tokens.json` directly: each color token has a `light` and `dark` hex, or a `{name}` alias to another token.
+
+The fonts are self-hosted in `components/fonts/`. It holds Fira Sans 400, 500 and 600 and the variable Fira Code, latin and latin-ext only, under the SIL Open Font License. Nothing loads from Google, so LAN-only apps keep their type when the internet is down. Until Fira arrives, text shows in a local Arial or Menlo sized to Fira's widths, so the page does not reflow. That stand-in is a loading fallback, not a typeface choice.
+
+## Releasing
+
+Versions follow what an app on `^1` can take without changes:
+
+- Patch (`1.0.1`): a color value tuned, a fix. Same token names, same meaning.
+- Minor (`1.1.0`): a new token, component or signature hue. Nothing removed.
+- Major (`2.0.0`): a token renamed or removed, or a role given a new meaning. Apps must opt in.
+
+```bash
+npm version minor
+```
+
+That runs the build, commits the generated files with the new version and tags it (`v1.1.0`). Push the commit and the tag with `git push --follow-tags`, and add a line to `CHANGELOG.md` saying what changed.
 
 ## Never
 

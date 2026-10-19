@@ -1,4 +1,4 @@
-/* Bridgewater tokens: generated from tokens.json. Load before bundle.css. */
+/* Bridgewater tokens 1.0.0. Generated from tokens.json by scripts/build.mjs. Do not edit; change tokens.json and run npm run build. Load before bundle.css. */
 :root {
   --page: #fafcfc;
   --panel: #eef4f5;
@@ -141,3 +141,10 @@
     --on-sig: var(--on-fill);
   }
 }
+/* Signature: one hue per site, set with data-sig on html (or on any element to preview another site). */
+:root[data-sig="teal"], [data-sig="teal"] { --sig: var(--teal); --sig-fill: var(--teal); --sig-bright: var(--teal-bright); --sig-tint: var(--teal-tint); --on-sig: var(--on-fill); }
+:root[data-sig="green"], [data-sig="green"] { --sig: var(--green); --sig-fill: var(--green); --sig-bright: var(--green-bright); --sig-tint: var(--green-tint); --on-sig: var(--on-fill); }
+:root[data-sig="purple"], [data-sig="purple"] { --sig: var(--purple); --sig-fill: var(--purple); --sig-bright: var(--purple); --sig-tint: var(--purple-tint); --on-sig: var(--on-fill); }
+:root[data-sig="amber"], [data-sig="amber"] { --sig: var(--amber-text); --sig-fill: var(--amber); --sig-bright: var(--amber); --sig-tint: var(--amber-tint); --on-sig: var(--on-bright); }
+:root[data-sig="orange"], [data-sig="orange"] { --sig: var(--orange); --sig-fill: var(--orange); --sig-bright: var(--orange-bright); --sig-tint: var(--orange-tint); --on-sig: var(--on-fill); }
+:root[data-sig="pink"], [data-sig="pink"] { --sig: var(--pink-text); --sig-fill: var(--pink-text); --sig-bright: var(--pink); --sig-tint: var(--pink-tint); --on-sig: var(--on-fill); }

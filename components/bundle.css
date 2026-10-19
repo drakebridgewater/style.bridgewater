@@ -14,14 +14,6 @@
 
 /* bridgewater.digital: base styles and components. Loads after tokens.css; every value is a token or a mirror of a type style. */
 
-/* ---------- signature: one hue per site, set with data-sig ---------- */
-:root[data-sig="teal"], [data-sig="teal"] { --sig: var(--teal); --sig-fill: var(--teal); --sig-bright: var(--teal-bright); --sig-tint: var(--teal-tint); --on-sig: var(--on-fill); }
-:root[data-sig="green"], [data-sig="green"] { --sig: var(--green); --sig-fill: var(--green); --sig-bright: var(--green-bright); --sig-tint: var(--green-tint); --on-sig: var(--on-fill); }
-:root[data-sig="purple"], [data-sig="purple"] { --sig: var(--purple); --sig-fill: var(--purple); --sig-bright: var(--purple); --sig-tint: var(--purple-tint); --on-sig: var(--on-fill); }
-:root[data-sig="amber"], [data-sig="amber"] { --sig: var(--amber-text); --sig-fill: var(--amber); --sig-bright: var(--amber); --sig-tint: var(--amber-tint); --on-sig: var(--on-bright); }
-:root[data-sig="orange"], [data-sig="orange"] { --sig: var(--orange); --sig-fill: var(--orange); --sig-bright: var(--orange-bright); --sig-tint: var(--orange-tint); --on-sig: var(--on-fill); }
-:root[data-sig="pink"], [data-sig="pink"] { --sig: var(--pink-text); --sig-fill: var(--pink-text); --sig-bright: var(--pink); --sig-tint: var(--pink-tint); --on-sig: var(--on-fill); }
-
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--page); color: var(--ink); font: var(--type-body); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

@@ -1,0 +1,43 @@
+{
+  "name": "@drakebridgewater/style",
+  "version": "1.0.0",
+  "description": "The shared look of every *.bridgewater.digital site: color tokens, base styles, components, logos and icons.",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": "github:drakebridgewater/style.bridgewater",
+  "exports": {
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./tokens.css",
+    "./tokens": {
+      "types": "./tokens.d.mts",
+      "default": "./tokens.mjs"
+    },
+    "./bridgewater.css": "./components/bridgewater.css",
+    "./bundle.css": "./components/bundle.css",
+    "./bundle.js": "./components/bundle.js",
+    "./fonts/*": "./components/fonts/*",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "tokens.json",
+    "tokens.css",
+    "tokens.mjs",
+    "tokens.d.mts",
+    "components/bridgewater.css",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "components/fonts",
+    "assets",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "version": "node scripts/build.mjs && git add tokens.css tokens.mjs tokens.d.mts components/bridgewater.css README.md"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
