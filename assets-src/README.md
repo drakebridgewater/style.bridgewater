@@ -15,8 +15,12 @@ Some SVGs carry a C2PA provenance block from the tool that first wrote them. The
 
 ## The PNGs
 
-The PNGs in `assets/Favicons` cannot be built from tokens, so `png-colors.json` records the dark-theme colors they were drawn with. When one of those tokens changes, `npm run build` and `npm run check` fail and name it. To clear it:
+Every PNG in `assets/Favicons` is rendered from an SVG there, which is built from a template here:
 
-1. `npm run pngs` re-renders `favicon-16.png`, `favicon-32.png` and `favicon-48.png` from `assets/Favicons/favicon.svg`. It needs `rsvg-convert` (`brew install librsvg`).
-2. Redraw `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` and `og-image.png` by hand with the new colors. They have no source SVG.
-3. Run `npm run build -- --pngs-rendered` to record the new colors, and commit.
+- `favicon-16.png`, `favicon-32.png`, `favicon-48.png` from `favicon.svg`.
+- `apple-touch-icon.png` (180) from `apple-touch-icon.svg`: square, iOS rounds it.
+- `icon-192.png`, `icon-512.png` from `app-icon.svg`: the mark with heavier strokes on a rounded tile.
+- `icon-maskable-512.png` from `app-icon-maskable.svg`: the same mark scaled 0.72 into the maskable safe zone.
+- `og-image.png` (1200 x 630) from `og-image.svg`, which pulls in the logo and skyline with `{include:Logos/bridgewater-logo.svg}`. An include inlines another template's drawing, so its geometry stays in one place.
+
+The list lives in `scripts/pngs.mjs`. A PNG can't be rebuilt byte-for-byte on every machine, so `npm run build` doesn't make them. Instead, `png-colors.json` records the dark-theme colors they were last rendered with: every token their templates use. When one of those changes, `npm run build` and `npm run check` fail and name it. To clear it, run `npm run pngs` and commit. It builds the SVGs, records the colors and renders all eight PNGs. It needs `rsvg-convert` (`brew install librsvg`).

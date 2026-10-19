@@ -1,11 +1,12 @@
 {
-  "note": "The colors the PNGs in assets/Favicons were last rendered with. Written by npm run build -- --pngs-rendered; do not edit by hand.",
+  "note": "The colors the PNGs in assets/Favicons were last rendered with. Written by npm run pngs; do not edit by hand.",
   "theme": "dark",
   "colors": {
-    "page": "#0a1b1e",
     "ink": "#e6f0f1",
+    "line-strong": "#5f8389",
+    "page": "#0a1b1e",
+    "quiet": "#28474c",
     "teal": "#38c3dc",
-    "teal-bright": "#4fd3ea",
-    "line-strong": "#5f8389"
+    "teal-bright": "#4fd3ea"
   }
 }

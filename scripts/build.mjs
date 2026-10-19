@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { PNGS } from './pngs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -192,8 +193,20 @@ function assetJobs(dir, file) {
   throw new Error(`${ASSET_SRC}/${dir} has no rule in assetJobs`);
 }
 
+// {include:Folder/file.svg} inlines another template's drawing (its <svg> and <title> dropped), so a
+// composite like the social image reuses the logo's geometry instead of copying it.
+function includes(template, where, seen = [where]) {
+  return template.replace(/\{include:([^}]+)\}/g, (_, path) => {
+    const src = `${ASSET_SRC}/${path}`;
+    if (seen.includes(src)) throw new Error(`${where}: include loop through ${src}`);
+    if (!existsSync(join(root, src))) throw new Error(`${where}: {include:${path}} names no template`);
+    const svg = read(src).replace(/^<svg[^>]*>|<\/svg>\s*$|<title>[\s\S]*?<\/title>/g, '');
+    return includes(svg, src, [...seen, src]);
+  });
+}
+
 function renderAsset(template, { theme, sig }, where) {
-  return template.replace(/\{([a-z][a-z0-9-]*)(?:@([a-z]+))?\}/g, (_, name, pinned) => {
+  return includes(template, where).replace(/\{([a-z][a-z0-9-]*)(?:@([a-z]+))?\}/g, (_, name, pinned) => {
     const th = pinned ?? theme;
     if (!themes.includes(th)) throw new Error(`${where}: unknown theme in {${name}@${pinned}}`);
     return resolve(sig && sig.tokens[name] ? ref(sig.tokens[name]) : name, th);
@@ -235,18 +248,32 @@ function assets() {
   return out;
 }
 
-// The PNGs are drawn by hand from the SVGs (see assets-src/README.md), so the build cannot remake them.
-// assets-src/png-colors.json records the colors they were drawn with; if a token moves, the build says so.
+// The PNGs are rendered from SVGs by npm run pngs, which needs rsvg-convert, so the build does not remake them.
+// assets-src/png-colors.json records the colors they were rendered with; if one of those moves, the build says so.
+// The colors are every token the PNGs' templates use, so a new color in a template is caught too.
+function pngColors(theme) {
+  const sources = [...new Set(PNGS.map((p) => `${ASSET_SRC}/Favicons/${p.svg}`))];
+  const sig = color.signatures[0]; // the PNGs are the default (teal) set
+  const names = new Set();
+  for (const src of sources)
+    for (const [, name] of includes(read(src), src).matchAll(/\{([a-z][a-z0-9-]*)(?:@[a-z]+)?\}/g))
+      names.add(sig.tokens[name] ? ref(sig.tokens[name]) : name);
+  return Object.fromEntries([...names].sort().map((name) => [name, resolve(name, theme)]));
+}
+
 function stalePngs() {
   const stamp = JSON.parse(read(`${ASSET_SRC}/png-colors.json`));
-  const now = Object.fromEntries(Object.keys(stamp.colors).map((name) => [name, resolve(name, stamp.theme)]));
-  const moved = Object.keys(now).filter((name) => now[name] !== stamp.colors[name]);
-  if (process.argv.includes('--pngs-rendered') && moved.length) {
-    writeFileSync(join(root, `${ASSET_SRC}/png-colors.json`), `${JSON.stringify({ ...stamp, colors: now }, null, 2)}\n`);
-    console.log(`wrote ${ASSET_SRC}/png-colors.json`);
+  const now = pngColors(stamp.theme);
+  const names = [...new Set([...Object.keys(stamp.colors), ...Object.keys(now)])];
+  const moved = names.filter((name) => now[name] !== stamp.colors[name]);
+  if (process.argv.includes('--pngs-rendered')) {
+    if (moved.length) {
+      writeFileSync(join(root, `${ASSET_SRC}/png-colors.json`), `${JSON.stringify({ ...stamp, colors: now }, null, 2)}\n`);
+      console.log(`wrote ${ASSET_SRC}/png-colors.json`);
+    }
     return [];
   }
-  return moved.map((name) => `${name} (${stamp.theme}) ${stamp.colors[name]} -> ${now[name]}`);
+  return moved.map((name) => `${name} (${stamp.theme}) ${stamp.colors[name] ?? 'not recorded'} -> ${now[name] ?? 'no longer used'}`);
 }
 
 validate();
@@ -276,7 +303,7 @@ if (stale.length) console.error(`Out of date with tokens.json: ${stale.join(', '
 if (pngs.length) {
   console.error(
     `The PNGs in assets/Favicons were drawn with colors that have since changed: ${pngs.join(', ')}.\n` +
-      'Re-render them (see assets-src/README.md), then run npm run build -- --pngs-rendered.',
+      'Re-render them with npm run pngs (see assets-src/README.md) and commit the result.',
   );
 }
 if (stale.length || pngs.length) process.exit(1);
