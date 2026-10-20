@@ -104,38 +104,47 @@
   function Strip() { return h("div", { "class": "bw-strip", "aria-hidden": "true" }); }
 
   /* ---------- Prompt ---------- */
-  function normPath(path) {
-    if (path === undefined || path === null) return [{ label: "~" }];
-    if (typeof path === "string") {
-      var parts = path.split("/").filter(function (x) { return x !== ""; });
-      var out = [], acc = "";
-      for (var i = 0; i < parts.length; i++) {
-        if (parts[i] !== "~") acc += "/" + parts[i];
-        out.push({ label: parts[i], href: parts[i] === "~" ? "/" : acc });
-      }
-      return out.length ? out : [{ label: "~" }];
+  /* The prompt is read off the URL, never written by hand, so every site says the same thing the same way:
+     user@<subdomain>:~/<path segments>. Apps may only relabel a segment (an id to a name). */
+  var ZONE = "bridgewater.digital";
+  function promptHost(hostname) {
+    if (hostname === ZONE) return "www";
+    var suffix = "." + ZONE;
+    if (hostname.length > suffix.length && hostname.slice(-suffix.length) === suffix) return hostname.slice(0, -suffix.length);
+    return hostname;
+  }
+  function promptPath(pathname, labels) {
+    labels = labels || {};
+    var out = [{ label: "~", href: "/" }], acc = "";
+    var parts = pathname.split("/");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i] === "") continue;
+      acc += "/" + parts[i];
+      var label;
+      try { label = decodeURIComponent(parts[i]); } catch (e) { label = parts[i]; }
+      out.push({ label: labels[acc] || label, href: acc });
     }
-    return path.map(function (seg) { return typeof seg === "string" ? { label: seg } : seg; });
+    return out;
   }
   var HOME = "https://social.bridgewater.digital";
   function Prompt(p) {
     p = p || {};
+    var url = new URL(p.url || root.location.href, root.location.href);
     var nav = h("nav", { "class": "bw-prompt", "aria-label": "You are here" });
-    /* user links to the person's home (the family hub); the app links to its own homepage */
+    /* user links to the person's home (the family hub); the host links to the top of this app */
     var userHref = p.userHref === undefined ? HOME : p.userHref;
     var user = nav.appendChild(h(userHref ? "a" : "span", { "class": "bw-prompt__user", href: userHref || null, title: userHref ? "Home" : null }, p.auth ? "…" : (p.user || "you")));
     if (p.auth) whoami(p.auth).then(function (r) { user.textContent = r.user; });
     nav.appendChild(h("span", { "class": "bw-prompt__sep" }, "@"));
-    var app = typeof p.app === "string" ? { label: p.app, href: "/" } : p.app;
-    if (app) nav.appendChild(h(app.href ? "a" : "span", { "class": "bw-prompt__host", href: app.href || null, title: app.href ? app.label + " home" : null }, app.label));
-    else nav.appendChild(h("span", { "class": "bw-prompt__host" }, p.host || "omega"));
+    var host = promptHost(url.hostname);
+    nav.appendChild(h("a", { "class": "bw-prompt__host", href: url.origin + "/", title: host + " home" }, host));
     nav.appendChild(h("span", { "class": "bw-prompt__sep" }, ":"));
-    var path = normPath(p.path);
+    var path = promptPath(url.pathname, p.labels);
     for (var i = 0; i < path.length; i++) {
       var seg = path[i], last = i === path.length - 1;
       if (i > 0) nav.appendChild(h("span", { "class": "bw-prompt__sep" }, "/"));
-      if (seg.href && !last) nav.appendChild(h("a", { "class": "bw-prompt__seg", href: seg.href }, seg.label));
-      else nav.appendChild(h("span", { "class": "bw-prompt__seg", "aria-current": last ? "page" : null }, seg.label));
+      if (!last) nav.appendChild(h("a", { "class": "bw-prompt__seg", href: url.origin + seg.href }, seg.label));
+      else nav.appendChild(h("span", { "class": "bw-prompt__seg", "aria-current": "page" }, seg.label));
     }
     return nav;
   }
@@ -607,7 +616,7 @@
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
     head.appendChild(bar);
     head.appendChild(h("div", { "class": "bw-header__rule" }));
-    head.appendChild(h("div", { "class": "bw-container bw-header__where" }, Prompt({ user: p.user, auth: p.auth, host: p.host, app: p.app, userHref: p.userHref, path: p.path })));
+    head.appendChild(h("div", { "class": "bw-container bw-header__where" }, Prompt({ user: p.user, auth: p.auth, userHref: p.userHref, url: p.url, labels: p.labels })));
     return head;
   }
 

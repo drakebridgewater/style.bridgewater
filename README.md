@@ -116,7 +116,7 @@ Illustration shades, for the static files in `assets/` only (not CSS variables):
 - Every page has exactly one header, the same in every self-hosted app. It starts with the strip (`Strip`, `strip-height`), then the bar: the wordmark (linked to the family hub), the site menu, the account, the apps button and the theme toggle; then an `ink` rule (`rule` weight). All bar controls share one style. On phones the menu, apps and account fold into one `Menu` dropdown. Header dropdowns close on an outside click or Escape.
 - The apps button opens the apps launcher, the same in every app, listing the signed-in person's apps from the family hub (`/api/apps`).
 - The row under the rule holds only the prompt line.
-- The prompt line (`Prompt`) says who you are, which app you are in and where: `user@app:~/place`. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in. The user links home to the family hub (`social.bridgewater.digital`); `app` is the current app's short name and links to its homepage (without one the slot shows the host, `omega`); the path after the colon is the breadcrumb within the app, in the signature color, each segment a link except the last.
+- The prompt line (`Prompt`) says who you are, which app you are in and where: `user@app:~/place`. Only the user is set by the site; the rest is read off the URL so every site writes it the same way. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in. The user links home to the family hub (`social.bridgewater.digital`). After the `@` is the subdomain (`plants.bridgewater.digital` → `plants`, the root → `www`), linking to the app's top. After the colon is the URL path from `~`, in the signature color, each segment a link except the last; an app may relabel a segment (`labels: { '/rooms/3f9a': 'monstera' }`) but never add, drop or re-link one.
 - Every site has one signature hue, set once with `Bridgewater.init({ sig: 'teal' })` or `<html data-sig="teal">`. It colors the strip, the wordmark dot, the prompt path, panels and the primary button. This site, the root `bridgewater.digital`, is `teal`; jordan sites are `pink`; audible is `amber`.
 
 ## Dark theme
@@ -152,7 +152,7 @@ Then load the stylesheet and the components. `bridgewater.css` is `tokens.css` a
   const { Strip, Wordmark, Prompt, Panel, Rows, Status, Button, mount } = Bridgewater;
   mount(document.body, Strip());
   mount(document.body, Wordmark());
-  mount(document.body, Prompt({ user: 'drake', app: 'plants', path: [{ label: '~', href: '/' }, 'place'] }));
+  mount(document.body, Prompt({ user: 'drake' })); // on plants.bridgewater.digital/rooms: drake@plants:~/rooms
 </script>
 ```
 

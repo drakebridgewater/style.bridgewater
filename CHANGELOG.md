@@ -2,6 +2,10 @@
 
 Each release, newest first. Color changes name the token and the old and new value.
 
+## 2.0.0
+
+- `Prompt` (and `Header`) read the prompt line off the URL: after the `@` is the subdomain (`foobar.bridgewater.digital` → `foobar`; the root shows `www`; other hosts such as `localhost` show in full), and after the `:` is the URL path from `~`, each segment linking to its own URL. **Breaking:** the `app`, `host` and `path` props are gone. To show a name in place of an id, pass `labels: { '/rooms/3f9a': 'monstera' }`; the segments and their links always follow the URL. `url` describes a URL other than `location.href`, for previews and server rendering.
+
 ## 1.1.0
 
 - Every theme block in `tokens.css` and `components/bridgewater.css` declares `color-scheme` as well as its tokens (`light` on `:root`, `dark` on `:root[data-theme="dark"]` and inside the `prefers-color-scheme` block), so the surfaces the browser paints itself (dialog and form-control defaults, scrollbars, `::selection`, autofill) follow the theme. A dark page no longer gets a white `dialog` or light scrollbars underneath dark tokens.

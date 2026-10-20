@@ -22,7 +22,7 @@ A reader who lands on a sibling site should know which one in a glance and know 
 
 ## The prompt line
 
-`user@app:~/place` is a breadcrumb and a who-am-I in one line, and it suits an audience of self-hosters. It also gives every page one predictable place for the signed-in user and two predictable ways out: the user name goes home to the family hub, the app name goes to the top of the app you are in.
+`user@app:~/place` is a breadcrumb and a who-am-I in one line, and it suits an audience of self-hosters. It also gives every page one predictable place for the signed-in user and two predictable ways out: the user name goes home to the family hub, the app name goes to the top of the app you are in. Both the app and the path are read off the URL, never written by hand: a prompt that can say anything drifts from site to site, and one that is the URL cannot.
 
 ## Dark is its own theme
 

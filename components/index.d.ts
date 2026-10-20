@@ -1,7 +1,6 @@
 /** Bridgewater: JS components for the *.bridgewater.digital sites. Every factory returns a DOM node. */
 type Sig = 'teal' | 'green' | 'purple' | 'amber' | 'orange' | 'pink';
 type Children = Node | string | number | null | undefined | false | Children[];
-type PathSeg = string | { label: string; href?: string };
 
 export interface MarkProps { size?: number; simple?: boolean; title?: string }
 export interface WordmarkProps { height?: number; mark?: boolean; href?: string }
@@ -16,15 +15,15 @@ export interface AuthOptions {
 export type AuthState = 'signed-in' | 'signed-out' | 'unknown';
 export interface WhoamiResult { state: AuthState; user: string }
 export interface WhoamiProps extends AuthOptions { host?: string; signIn?: string; signOut?: string; onResolve?: (r: WhoamiResult) => void }
+/** The prompt is read off the URL: user@<subdomain>:~/<path>. Only the user and segment labels are yours to set. */
 export interface PromptProps {
   user?: string; auth?: AuthOptions;
   /** Where the user name links: the person's home. Default https://social.bridgewater.digital; pass null for plain text. */
   userHref?: string | null;
-  /** The current app, shown after the @ and linked to its homepage. A string links to "/". Replaces host. */
-  app?: string | { label: string; href?: string };
-  /** Shown after the @ when there is no app. Default omega. */
-  host?: string;
-  path?: string | PathSeg[];
+  /** Relabel path segments, keyed by their path: { '/plants/3f9a': 'monstera' }. Hrefs and depth always follow the URL. */
+  labels?: Record<string, string>;
+  /** The URL to describe. Default location.href; set it only for previews and server rendering. */
+  url?: string;
 }
 export interface NavItem { label: string; href?: string; current?: boolean; children?: { label: string; href: string; current?: boolean }[] }
 /** One app in the launcher list served by the family hub. */

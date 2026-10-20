@@ -1,10 +1,8 @@
-The prompt line: who you are, which app you are in and where you are in it, in one line, `user@app:~/place`, set in Fira Code.
+The prompt line: who you are, which app you are in and where you are in it, in one line, `user@app:~/place`, set in Fira Code. Only the user is yours to provide; the rest is read off the URL, so every site writes it the same way.
 
-Provide `user` (the real signed-in user), `app` (the current app's name, or `{label, href}`) and `path` as an array of strings or `{label, href}` objects, or a string like `"~/monstera"`. The path is the breadcrumb, in `sig`: every segment is a link except the last, which is `aria-current="page"`.
-
-- The user name links to the person's home, the family hub at `https://social.bridgewater.digital`. Change it with `userHref`; pass `null` for plain text.
-- The app name links to the app's homepage. A string `app` links to `/`; give `{label, href}` when the app lives under a path. Use the app's short lowercase name: `social`, `plants`, `audiobooks`.
-- Without `app`, the slot shows `host` (default `omega`), unlinked. Use that only for pages that belong to no app.
-- Always show the real signed-in user; use `you` only when signed out. Pass `auth` (as for `Whoami`) instead of `user` to fill it in from the session.
-- The path starts at `~`, the app's root. Keep segments to the page's real hierarchy.
+- **user** (before the `@`): the real signed-in user. Pass `user`, or `auth` (as for `Whoami`) to fill it in from the session: `you` when signed out, `nobody` on a site without sign-in. It links to the family hub, `https://social.bridgewater.digital`; change that with `userHref`, or pass `null` for plain text.
+- **app** (after the `@`): the subdomain, `foobar.bridgewater.digital` → `foobar`. The root `bridgewater.digital` shows `www`; any other host (`localhost`, a preview host) shows in full, without the port. It links to `/` on the current origin. It cannot be overridden: if the name reads wrong, rename the subdomain.
+- **path** (after the `:`): the URL path, `~` for `/` and one segment per path part: `/rooms/3f9a` → `~/rooms/3f9a`. Each segment links to its own URL except the last, which is `aria-current="page"`. A trailing slash and the query and hash are ignored; segments are URL-decoded.
+- **labels**: the one thing an app may change about the path is a segment's label, for URLs with ids in them: `labels: { '/rooms/3f9a': 'monstera' }`, keyed by the segment's path. The number of segments and where they link always follow the URL; design URLs that read well and you will rarely need this.
+- `url` describes a URL other than `location.href`, for previews and server rendering only.
 - It is mono and one line; let it wrap on phones rather than truncate.
