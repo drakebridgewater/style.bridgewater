@@ -497,7 +497,7 @@
      Response: { favorites: [app], sections: [{ title, apps: [app] }] },
      app: { name, url, description, icon (image URL), glyph (an emoji the admin chose) } */
   var APPS = HOME + "/api/apps";
-  var SIGNIN = "https://auth." + ZONE + "/";
+  var SIGNIN = "https://authelia." + ZONE + "/";
   var launcher = null;
   function appTile(a) {
     if (a.icon) return AppTile({ name: a.name, icon: a.icon });
@@ -745,7 +745,7 @@
   }
 
   root.Bridgewater = {
-    version: "2.0.0",
+    version: "2.0.1",
     icons: Object.keys(D.icons),
     Mark: Mark, Wordmark: Wordmark, Strip: Strip, Prompt: Prompt, Whoami: Whoami, Header: Header,
     Button: Button, Status: Status, Count: Count, Field: Field, Panel: Panel, Dialog: Dialog, Rows: Rows,

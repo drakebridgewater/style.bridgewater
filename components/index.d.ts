@@ -47,7 +47,7 @@ export interface HeaderProps extends PromptProps {
   nav?: NavItem[]; navLabel?: string;
   /** Signed in: the account dropdown (label is usually the first name). */
   account?: NavAccount;
-  /** Signed out: where Sign in goes. Sign in is always shown without an account; by default it goes to https://auth.bridgewater.digital/?rd=<this page>. */
+  /** Signed out: where Sign in goes. Sign in is always shown without an account; by default it goes to https://authelia.bridgewater.digital/?rd=<this page>. */
   signIn?: string;
   /** The site name above the wordmark is read off the URL (the subdomain, as in the prompt); false leaves it out. The root site has none. */
   site?: false;

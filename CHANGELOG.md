@@ -2,6 +2,11 @@
 
 Each release, newest first. Color changes name the token and the old and new value.
 
+## 2.0.1
+
+- `Header`'s default `Sign in` goes to `https://authelia.bridgewater.digital/?rd=` and the current page. 2.0.0 sent it to `auth.bridgewater.digital`, which has no router and returned 404. Apps that pass `signIn` are unaffected.
+- `package.json` and the generated token headers now carry the release version; they still said 1.1.0 in 2.0.0.
+
 ## 2.0.0
 
 - `Header` draws the site's name above the wordmark on every subdomain: `social.` over `bridgewater.digital`, in the logotype's monoline letters, ending in a solder point whose trace runs over the name and comes down into the wordmark's junction. The name links to the top of the app and the wordmark to the family hub. `site: false` leaves it out. `Wordmark` takes `site` and `siteHref` to draw the same lockup.
