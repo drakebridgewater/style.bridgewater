@@ -4,6 +4,9 @@ Each release, newest first. Color changes name the token and the old and new val
 
 ## 2.0.0
 
+- `Header` draws the site's name above the wordmark on every subdomain: `social.` over `bridgewater.digital`, in the logotype's monoline letters, ending in a solder point whose trace runs over the name and comes down into the wordmark's junction. The name links to the top of the app and the wordmark to the family hub. `site: false` leaves it out. `Wordmark` takes `site` and `siteHref` to draw the same lockup.
+- `Header` always shows `Sign in` when there is no `account`. Without `signIn` it goes to `https://auth.bridgewater.digital/?rd=` and the current page.
+- The components can be imported as an ES module with types: `import { Header } from '@drakebridgewater/style'`. `bundle.js` still works as a script tag and sets `window.Bridgewater`.
 - `Prompt` (and `Header`) read the prompt line off the URL: after the `@` is the subdomain (`foobar.bridgewater.digital` → `foobar`; the root shows `www`; other hosts such as `localhost` show in full), and after the `:` is the URL path from `~`, each segment linking to its own URL. **Breaking:** the `app`, `host` and `path` props are gone. To show a name in place of an id, pass `labels: { '/rooms/3f9a': 'monstera' }`; the segments and their links always follow the URL. `url` describes a URL other than `location.href`, for previews and server rendering.
 
 ## 1.1.0
