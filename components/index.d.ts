@@ -3,7 +3,16 @@ type Sig = 'teal' | 'green' | 'purple' | 'amber' | 'orange' | 'pink';
 type Children = Node | string | number | null | undefined | false | Children[];
 
 export interface MarkProps { size?: number; simple?: boolean; title?: string }
-export interface WordmarkProps { height?: number; mark?: boolean; href?: string }
+export interface WordmarkProps {
+  /** Logotype height in px. Default 28, or 20 with a site (the lockup is taller). */
+  height?: number; mark?: boolean;
+  /** Where the wordmark links; with a site, default the family hub. */
+  href?: string;
+  /** A site name drawn above the wordmark, joined to it by trace: a subdomain, in a-z, 0-9 and -. Implies the mark. */
+  site?: string;
+  /** Where the site name links. Default '/', the top of this app. */
+  siteHref?: string;
+}
 export interface AuthOptions {
   /** A fixed signed-in user; skips the request. */
   user?: string;
@@ -38,8 +47,10 @@ export interface HeaderProps extends PromptProps {
   nav?: NavItem[]; navLabel?: string;
   /** Signed in: the account dropdown (label is usually the first name). */
   account?: NavAccount;
-  /** Signed out: where Sign in goes. */
+  /** Signed out: where Sign in goes. Sign in is always shown without an account; by default it goes to https://auth.bridgewater.digital/?rd=<this page>. */
   signIn?: string;
+  /** The site name above the wordmark is read off the URL (the subdomain, as in the prompt); false leaves it out. The root site has none. */
+  site?: false;
   /** The apps launcher: the URL of the apps list (default https://social.bridgewater.digital/api/apps), or false for none. */
   apps?: string | false;
 }

@@ -12,6 +12,9 @@ cell(B.Wordmark({height:28}),'28px (default)');
 cell(B.Wordmark({height:44}),'44px');
 cell(B.Wordmark({height:28,mark:false}),'without the mark');
 HUES.forEach(function(h){cell(B.Wordmark({height:24,mark:false}),h,h);});
+cell(B.Wordmark({site:'social'}),'site: social');
+cell(B.Wordmark({site:'jordan'}),'site: jordan','pink');
+cell(B.Wordmark({site:'homeassistant'}),'a long name','purple');
 
 })();
 </script>

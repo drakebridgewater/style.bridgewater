@@ -92,11 +92,97 @@
     svg.appendChild(s("circle", { "class": "bw-lt-dot", cx: lt.dotx + ox, cy: 13.1 + oy, r: 1.7 }));
     return svg;
   }
+  /* The site name above the wordmark, in the same monoline lowercase: x-height 8 (y 6 to 14),
+     ascender at y 0, descender at y 20. The logotype's own letters are copied as they are.
+     Each glyph is [advance, path] plus 1 when it carries an open dot, as i and j do. */
+  var GLYPHS = {
+    a: [8, "M8 6 V14 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"], b: [8, "M0 0 V14 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"],
+    c: [7, "M6.83 7.17 A4 4 0 1 0 6.83 12.83"], d: [8, "M8 0 V14 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"],
+    e: [8, "M0 10 H8 A4 4 0 1 0 6.83 12.83"], f: [5.5, "M5.5 0.75 A3 3 0 0 0 2 3.5 V14 M0 6 H5.5"],
+    g: [8, "M8 6 V16 A4 4 0 0 1 4 20 H1 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"], h: [8, "M0 0 V14 M0 10 A4 4 0 0 1 8 10 V14"],
+    i: [0, "M0 6 V14", 1], j: [3, "M3 6 V17 A3 3 0 0 1 0 20", 1], k: [7, "M0 0 V14 M6.5 6 L0 11.2 M2.3 9.4 L7 14"],
+    l: [0, "M0 0 V14"], m: [12, "M0 6 V14 M0 9 A3 3 0 0 1 6 9 V14 M6 9 A3 3 0 0 1 12 9 V14"],
+    n: [8, "M0 6 V14 M0 10 A4 4 0 0 1 8 10 V14"], o: [8, "M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"],
+    p: [8, "M0 6 V20 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"], q: [8, "M8 6 V20 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"],
+    r: [5.5, "M0 6 V14 M0 10 A4 4 0 0 1 4 6 H5.5"], s: [6, "M6 6 H2 A2 2 0 0 0 2 10 H4 A2 2 0 0 1 4 14 H0"],
+    t: [6, "M2 2 V11 A3 3 0 0 0 5 14 H6 M0 6 H5.5"], u: [8, "M0 6 V10 A4 4 0 0 0 8 10 M8 6 V14"],
+    v: [7, "M0 6 L3.5 14 L7 6"], w: [11, "M0 6 L2.75 14 L5.5 6 L8.25 14 L11 6"], x: [7, "M0 6 L7 14 M7 6 L0 14"],
+    y: [8, "M0 6 V10 A4 4 0 0 0 8 10 M8 6 V16 A4 4 0 0 1 4 20 H1"], z: [7, "M0 6 H7 L0 14 H7"], "-": [5, "M0 10 H5"],
+    "0": [8, "M0 4 A4 4 0 0 1 8 4 V10 A4 4 0 0 1 0 10 Z"], "1": [3, "M0 2 L3 0 V14"], "2": [8, "M0 4 A4 4 0 0 1 8 4 L0 14 H8"],
+    "3": [8, "M0 0 H8 L3.5 5.6 A4.2 4.2 0 1 1 0.4 12"], "4": [8, "M6 14 V0 L0 10 H8"], "5": [8, "M7.5 0 H1 V5.6 A4.4 4.4 0 1 1 0.4 12.6"],
+    "6": [8, "M6.5 0.5 L1 8 M0 10 A4 4 0 1 0 8 10 A4 4 0 1 0 0 10 Z"], "7": [8, "M0 0 H8 L2.5 14"],
+    "8": [8, "M4 6 A3 3 0 1 0 4 0 A3 3 0 1 0 4 6 Z M4 6 A4 4 0 1 0 4 14 A4 4 0 1 0 4 6 Z"], "9": [8, "M1.5 13.5 L7 6 M8 4 A4 4 0 1 0 0 4 A4 4 0 1 0 8 4 Z"]
+  };
+  /* Lays a name out in glyph units: the paths, the x of each open dot, the width. null when a
+     character has no glyph, and the wordmark is then drawn without a site. */
+  function siteWord(name) {
+    var x = 0, paths = [], dots = [];
+    for (var i = 0; i < name.length; i++) {
+      var g = GLYPHS[name.charAt(i)];
+      if (!g) return null;
+      paths.push([x, g[1]]);
+      if (g[2]) dots.push(x + (name.charAt(i) === "j" ? 3 : 0));
+      x += g[0] + 3.6;
+    }
+    return name ? { paths: paths, dots: dots, w: x - 3.6 } : null;
+  }
+  /* A bus at y from the root out to each drop [x, y], with 2.5 chamfers where it turns down. */
+  function busPath(root, rootTop, y, drops) {
+    var xs = drops.map(function (d) { return d[0]; }).concat(root);
+    var L = Math.min.apply(null, xs), R = Math.max.apply(null, xs), c = 2.5;
+    var d = "M" + root + " " + rootTop + " V" + (y + c);
+    if (L < root) d += " M" + root + " " + (y + c) + " L" + (root - c) + " " + y + " H" + (L + c) + " L" + L + " " + (y + c);
+    if (R > root) d += " M" + root + " " + (y + c) + " L" + (root + c) + " " + y + " H" + (R - c) + " L" + R + " " + (y + c);
+    drops.forEach(function (p) { d += " M" + p[0] + " " + (p[0] === L || p[0] === R ? y + c : y) + " V" + p[1]; });
+    return d;
+  }
+  /* The wordmark with its mark, and the site name above it. The name ends in a solder point whose
+     trace rises to a bus over the name, drops onto each open dot, runs right and comes down into
+     the wordmark's junction, where its own dot's trace splits. Two links: the name to the top of
+     this app, the wordmark to the family hub. Units are the Logo's (with mark). */
+  function SiteLogo(height, site, siteHref, hubHref) {
+    var nm = siteWord(site), lt = D.lt;
+    if (!nm) return null;
+    var svg = Logo(height, true);
+    var xs = 24, jx = lt.dotx + 39, jy = 3;
+    /* a long name shrinks so it and its dot stay left of the trace coming down into the junction */
+    var S = Math.min(1.9, (jx - 7 - xs) / (nm.w + 6.8));
+    var base = /[gjpqy]/.test(site) ? -15 : -7, top = base - 14 * S, yb = top - 5;
+    var dx = xs + (nm.w + 4) * S, dy = base - 1.1 * S, pr = 4.2;
+    var g = s("g", { "class": "bw-lt-glyph bw-lt-site", transform: "translate(" + xs + " " + top + ") scale(" + S + ")", style: "stroke-width:" + Math.min(2.2, 1.16 * S) / S });
+    nm.paths.forEach(function (p) { g.appendChild(s("path", { transform: "translate(" + p[0] + " 0)", d: p[1] })); });
+    var link = s("a", { "class": "bw-lt-link", href: siteHref, "aria-label": site + " home" }, [
+      s("rect", { "class": "bw-lt-hit", x: xs - 2, y: yb - 1.5, width: dx + pr + 4 - xs, height: base + 7 - yb + 1.5 }), g]);
+    var drops = nm.dots.map(function (ix) {
+      var cx = xs + ix * S, cy = top + 1.9 * S;
+      link.appendChild(s("circle", { "class": "bw-lt-idot", cx: cx, cy: cy, r: 2, style: "stroke-width:0.9" }));
+      return [cx, cy - 2];
+    });
+    link.appendChild(s("circle", { "class": "bw-lt-halo", cx: dx, cy: dy, r: pr + 1.2 }));
+    link.appendChild(s("circle", { "class": "bw-lt-pad", cx: dx, cy: dy, r: pr, style: "stroke-width:0.8" }));
+    link.appendChild(s("circle", { "class": "bw-lt-dot", cx: dx, cy: dy, r: 2.55 }));
+    drops.push([jx, jy]);
+    /* the wordmark keeps everything it had, inside its own link */
+    var hub = s("a", { "class": "bw-lt-link", href: hubHref, "aria-label": "bridgewater.digital" }, [s("rect", { "class": "bw-lt-hit", x: -1, y: -2, width: 42 + lt.w, height: 35 })]);
+    while (svg.firstChild) hub.appendChild(svg.firstChild);
+    svg.appendChild(s("path", { "class": "bw-lt-trace", d: busPath(dx, dy - pr, yb, drops) }));
+    svg.appendChild(hub);
+    svg.appendChild(link);
+    var k = height * 1.5 / 32, vb = [-1, yb - 1.5, 42 + lt.w, 33 - yb + 1.5];
+    svg.setAttribute("viewBox", vb.join(" "));
+    svg.setAttribute("width", Math.round(vb[2] * k * 10) / 10);
+    svg.setAttribute("height", Math.round(vb[3] * k * 10) / 10);
+    svg.setAttribute("class", "bw-lt bw-lt--site");
+    svg.removeAttribute("aria-hidden");
+    return svg;
+  }
   function Wordmark(p) {
     p = p || {};
-    var height = p.height || 28;
+    /* With a site the lockup is taller, so the logotype sits at its 20px minimum by default. */
+    var site = p.site ? SiteLogo(p.height || 20, String(p.site).toLowerCase(), p.siteHref || "/", p.href || HOME) : null;
+    if (site) return h("span", { "class": "bw-wordmark" }, site);
     var el = h(p.href ? "a" : "span", { "class": "bw-wordmark", href: p.href, "aria-label": "bridgewater.digital" });
-    el.appendChild(Logo(height, p.mark !== false));
+    el.appendChild(Logo(p.height || 28, p.mark !== false));
     return el;
   }
 
@@ -411,6 +497,7 @@
      Response: { favorites: [app], sections: [{ title, apps: [app] }] },
      app: { name, url, description, icon (image URL), glyph (an emoji the admin chose) } */
   var APPS = HOME + "/api/apps";
+  var SIGNIN = "https://auth." + ZONE + "/";
   var launcher = null;
   function appTile(a) {
     if (a.icon) return AppTile({ name: a.name, icon: a.icon });
@@ -607,10 +694,15 @@
     var head = h("header", { "class": "bw-header" });
     head.appendChild(Strip());
     var bar = h("div", { "class": "bw-container bw-header__bar" });
-    /* The wordmark goes home to the family hub, like the user name in the prompt. */
-    bar.appendChild(Wordmark({ href: p.home || HOME }));
+    /* The wordmark goes home to the family hub, like the user name in the prompt; the site name
+       above it, read off the URL like the prompt's, goes to the top of this app. The root has none. */
+    var url = new URL(p.url || root.location.href, root.location.href);
+    var site = p.site === false || url.hostname === ZONE ? null : promptHost(url.hostname);
+    bar.appendChild(Wordmark({ href: p.home || HOME, site: site, siteHref: url.origin + "/" }));
     var apps = p.apps === false ? null : typeof p.apps === "string" ? p.apps : APPS;
-    bar.appendChild(Nav({ items: p.nav, label: p.navLabel, account: p.account, signIn: p.signIn, apps: apps }));
+    /* Signed out, Sign in is always there: to signIn, or by default the sign-in portal, returning here. */
+    var signIn = p.account ? null : p.signIn || SIGNIN + "?rd=" + encodeURIComponent(url.href);
+    bar.appendChild(Nav({ items: p.nav, label: p.navLabel, account: p.account, signIn: signIn, apps: apps }));
     if (apps) wireAppsShortcut(apps);
     wireDropdowns();
     if (p.themeToggle !== false) bar.appendChild(ThemeToggle());
@@ -653,7 +745,7 @@
   }
 
   root.Bridgewater = {
-    version: "1.0.0",
+    version: "2.0.0",
     icons: Object.keys(D.icons),
     Mark: Mark, Wordmark: Wordmark, Strip: Strip, Prompt: Prompt, Whoami: Whoami, Header: Header,
     Button: Button, Status: Status, Count: Count, Field: Field, Panel: Panel, Dialog: Dialog, Rows: Rows,
@@ -661,4 +753,5 @@
     openApps: function (source) { Launcher(source || APPS).open(); },
     confirm: confirmDialog, theme: theme, whoami: whoami, init: init, mount: mount
   };
-})(typeof window !== "undefined" ? window : this);
+  if (typeof module === "object" && module.exports) module.exports = root.Bridgewater;
+})(typeof window !== "undefined" ? window : globalThis);

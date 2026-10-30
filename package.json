@@ -6,6 +6,10 @@
   "license": "UNLICENSED",
   "repository": "github:drakebridgewater/style.bridgewater",
   "exports": {
+    ".": {
+      "types": "./components/index.d.mts",
+      "default": "./components/index.mjs"
+    },
     "./tokens.json": "./tokens.json",
     "./tokens.css": "./tokens.css",
     "./tokens": {
@@ -28,6 +32,8 @@
     "components/bundle.css",
     "components/bundle.js",
     "components/index.d.ts",
+    "components/index.mjs",
+    "components/index.d.mts",
     "components/fonts",
     "assets",
     "CHANGELOG.md"

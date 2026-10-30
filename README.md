@@ -116,7 +116,7 @@ Illustration shades, for the static files in `assets/` only (not CSS variables):
 - Every page has exactly one header, the same in every self-hosted app. It starts with the strip (`Strip`, `strip-height`), then the bar: the wordmark (linked to the family hub), the site menu, the account, the apps button and the theme toggle; then an `ink` rule (`rule` weight). All bar controls share one style. On phones the menu, apps and account fold into one `Menu` dropdown. Header dropdowns close on an outside click or Escape.
 - The apps button opens the apps launcher, the same in every app, listing the signed-in person's apps from the family hub (`/api/apps`).
 - The row under the rule holds only the prompt line.
-- The prompt line (`Prompt`) says who you are, which app you are in and where: `user@app:~/place`. Only the user is set by the site; the rest is read off the URL so every site writes it the same way. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in. The user links home to the family hub (`social.bridgewater.digital`). After the `@` is the subdomain (`plants.bridgewater.digital` → `plants`, the root → `www`), linking to the app's top. After the colon is the URL path from `~`, in the signature color, each segment a link except the last; an app may relabel a segment (`labels: { '/rooms/3f9a': 'monstera' }`) but never add, drop or re-link one.
+- The prompt line (`Prompt`) says who you are, which app you are in and where: `user@app:~/place`. Only the user is set by the site; the rest is read off the URL so every site writes it the same way. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in. The user links home to the family hub (`social.bridgewater.digital`). The same subdomain is drawn above the wordmark in the bar (`social.` over `bridgewater.digital`), its trace joining the wordmark's, and links to the top of the app; the wordmark links to the hub. After the `@` is the subdomain (`plants.bridgewater.digital` → `plants`, the root → `www`), linking to the app's top. After the colon is the URL path from `~`, in the signature color, each segment a link except the last; an app may relabel a segment (`labels: { '/rooms/3f9a': 'monstera' }`) but never add, drop or re-link one.
 - Every site has one signature hue, set once with `Bridgewater.init({ sig: 'teal' })` or `<html data-sig="teal">`. It colors the strip, the wordmark dot, the prompt path, panels and the primary button. This site, the root `bridgewater.digital`, is `teal`; jordan sites are `pink`; audible is `amber`.
 
 ## Dark theme
@@ -156,7 +156,18 @@ Then load the stylesheet and the components. `bridgewater.css` is `tokens.css` a
 </script>
 ```
 
-With a bundler, import the CSS instead: `import '@drakebridgewater/style/bridgewater.css'`.
+With a bundler, import the CSS and the components as a module. The types come with it:
+
+```ts
+import '@drakebridgewater/style/bridgewater.css';
+import { init, Header, type HeaderProps } from '@drakebridgewater/style';
+
+init({ sig: 'teal' });
+const nav: HeaderProps['nav'] = [{ label: 'Events', href: '/events', current: true }];
+document.body.prepend(Header({ auth: { source: '/oauth2/userinfo' }, nav }));
+```
+
+The components build DOM, so call them in the browser (in a framework, from a mount effect, not during server rendering). Importing the module on a server is safe.
 
 Where a color is needed outside CSS (a chart library, a canvas, a native app, an email), read it from the package rather than copying the hex:
 
