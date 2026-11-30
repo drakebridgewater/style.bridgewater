@@ -1,0 +1,277 @@
+/* bridgewater.digital plain.css: short, unprefixed classes for pages written by hand.
+   Opt-in: load it after bridgewater.css. Every class here is a short name for a bw- piece, or a
+   small helper with no bw- twin. Apps with their own stylesheet use the bw- names instead, so
+   nothing here can collide with their classes. */
+
+/* ---------- page helpers and the first plain set ---------- */
+
+/* Type helpers */
+.title { font: var(--type-h1); letter-spacing: -0.005em; color: var(--ink); }
+.lede { font: var(--type-body); font-size: 1.1875rem; line-height: 1.55; color: var(--soft); max-width: var(--measure); }
+.soft { color: var(--soft); }
+.muted { color: var(--comment); }
+.mono { font-family: var(--font-mono); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Role colors, for words */
+.public { color: var(--green); }
+.private { color: var(--teal); }
+.num { color: var(--purple); font-family: var(--font-mono); }
+.warn { color: var(--amber-text); }
+.err { color: var(--err); }
+
+/* Key/value rows on a dl: keys in comment, values in ink */
+.kv { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); margin: 0; border-top: var(--hairline) solid var(--line); }
+.kv > dt, .kv > dd { margin: 0; padding: var(--space-3) 0; border-bottom: var(--hairline) solid var(--line); }
+.kv > dt { color: var(--comment); padding-right: var(--space-5); }
+.kv > dd { color: var(--ink); overflow-wrap: anywhere; }
+
+/* Status dots: always followed by a word */
+.dot { display: inline-block; width: var(--space-2); height: var(--space-2); margin-right: var(--space-2); border-radius: 50%; background: var(--comment); vertical-align: 0.1em; }
+.dot.ok { background: var(--green); }
+.dot.warn { background: var(--amber-text); }
+.dot.err { background: var(--err); }
+
+/* Keyrow: a key for what a site's steps measure. .sq.full met, .sq.mid part-way, .sq.line not yet;
+   .h-green or .h-amber picks the hue, ink if neither. */
+.keyrow { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font: var(--type-small); color: var(--comment); }
+.step { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sq { --sq: var(--ink); display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 2px; }
+.sq.h-green { --sq: var(--green); }
+.sq.h-amber { --sq: var(--amber-text); }
+.sq.full { background: var(--sq); }
+.sq.line { border: 1.5px solid var(--sq); }
+.sq.mid { border: 1.5px solid var(--sq); background: linear-gradient(to top, var(--sq) 50%, transparent 50%); }
+
+/* Panels: the one thing that stands apart; .alert is the attention role */
+.panel { background: var(--sig-tint); border-top: var(--rule) solid var(--sig); border-radius: var(--radius-md); padding: var(--space-5); color: var(--ink); }
+.panel > * + * { margin-top: var(--space-2); }
+.panel.alert { background: var(--amber-tint); border-top-color: var(--amber-text); }
+
+/* Numbered steps: 01, 02 in mono purple */
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; max-width: var(--measure); }
+.steps > li { counter-increment: step; position: relative; padding: var(--space-3) 0 var(--space-3) 2.5rem; border-bottom: var(--hairline) solid var(--line); }
+.steps > li:first-child { border-top: var(--hairline) solid var(--line); }
+.steps > li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: calc(var(--space-3) + 2px); font: var(--type-prompt); color: var(--purple); }
+
+/* Form fields: label above, .hint below */
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.field > label { font: var(--type-label); color: var(--ink); }
+.field input, .field select, .field textarea { width: 100%; min-height: var(--control); padding: 0 var(--space-3); background: var(--page); color: var(--ink); border: var(--field-border) solid var(--line-strong); border-radius: var(--radius-sm); font: var(--type-body); }
+.field textarea { padding: var(--space-2) var(--space-3); min-height: calc(var(--control) * 2.5); resize: vertical; }
+.field input.mono { font: var(--type-mono); }
+.field input:disabled, .field select:disabled, .field textarea:disabled { background: var(--panel); border-color: var(--line); color: var(--comment); cursor: not-allowed; }
+.field[data-invalid] input, .field[data-invalid] select, .field[data-invalid] textarea { border-color: var(--red); }
+.field .hint { font: var(--type-small); color: var(--comment); }
+
+/* Buttons: .btn is the signature fill, .btn.quiet a text button; .actions puts the verb last, on the right */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control); padding: 0 var(--space-4); border: var(--field-border) solid var(--sig-fill); border-radius: var(--radius-sm); background: var(--sig-fill); color: var(--on-sig); font: var(--type-label); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--ink); text-decoration: none; }
+.btn.quiet { padding: 0 var(--space-2); border-color: transparent; background: none; color: var(--teal); }
+.btn.quiet:hover { background: var(--panel); }
+.btn[disabled], .btn[aria-disabled="true"] { background: var(--panel); border-color: var(--line); color: var(--comment); cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: var(--space-3); }
+
+/* Seg: a mono toggle group. The current button (.on or aria-pressed="true") is bracketed; the
+   brackets are always there but invisible on the others, so nothing shifts. .bk brackets any control. */
+.seg { display: inline-flex; flex-wrap: wrap; }
+.seg > button, .bk { appearance: none; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; font: var(--type-mono); cursor: pointer; text-decoration: none; }
+.seg > button { color: var(--comment); }
+.seg > button::before { content: "["; color: transparent; }
+.seg > button::after { content: "]"; color: transparent; }
+.seg > button:hover { color: var(--ink); background: var(--panel); }
+.seg > button.on, .seg > button[aria-pressed="true"] { color: var(--sig); }
+.seg > button.on::before, .seg > button.on::after, .seg > button[aria-pressed="true"]::before, .seg > button[aria-pressed="true"]::after { color: var(--ink); }
+.bk { color: var(--sig); }
+.bk::before { content: "[\00a0"; color: var(--ink); }
+.bk::after { content: "\00a0]"; color: var(--ink); }
+.bk:hover { background: var(--panel); text-decoration: none; }
+
+/* Footnotes under the prose; mark the reference with sup.ref */
+.notes { margin-top: var(--space-6); padding-top: var(--space-3); border-top: var(--hairline) solid var(--line); font: var(--type-small); color: var(--comment); max-width: var(--measure); }
+.notes ol { margin: 0; padding-left: 1.5em; }
+.notes li + li { margin-top: var(--space-1); }
+.notes li::marker { font-family: var(--font-mono); color: var(--purple); }
+sup.ref a { font-family: var(--font-mono); font-size: 0.75em; color: var(--purple); text-decoration: none; }
+
+/* The light/dark switch, driven by theme.js */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: var(--control); height: var(--control); padding: 0; border: var(--field-border) solid var(--line-strong); border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; }
+.theme-toggle:hover { background: var(--panel); }
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- feedback, data and navigation: the bw- rules under their short names ---------- */
+
+/* Dismiss: the small close button in banners and toasts */
+.dismiss { appearance: none; display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--comment); cursor: pointer; }
+.dismiss:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.dismiss svg { width: 16px; height: 16px; }
+
+/* Banner: a message about the whole site, under the header rule. One at a time. */
+.banner { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); background: var(--sig-tint); border-bottom: var(--hairline) solid var(--sig); color: var(--ink); }
+.banner > svg { flex: none; width: 16px; height: 16px; color: var(--sig); }
+.banner__text { flex: 1; min-width: 0; }
+.banner__text a { margin-left: var(--space-2); }
+.banner[data-role="attention"] { background: var(--amber-tint); border-bottom-color: var(--amber-text); }
+.banner[data-role="attention"] > svg { color: var(--amber-text); }
+.banner[data-role="err"] { background: var(--orange-tint); border-bottom-color: var(--err); }
+.banner[data-role="err"] > svg { color: var(--err); }
+
+/* Notice: what happened, next to the control that did it */
+.notice { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--type-small); color: var(--ink); }
+.notice > svg { flex: none; width: 16px; height: 16px; color: var(--green); }
+.notice[data-role="err"] > svg { color: var(--err); }
+
+/* Toast: the same, at the foot of the page, for a few seconds; errors stay until dismissed */
+.toasts { position: fixed; z-index: 60; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: grid; gap: var(--space-2); width: min(420px, calc(100vw - 32px)); }
+.toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); min-height: 48px; background: var(--page); border: var(--hairline) solid var(--line-strong); border-left: var(--rule) solid var(--green); border-radius: var(--radius-sm); color: var(--ink); }
+.toast[data-role="err"] { border-left-color: var(--err); }
+.toast__text { flex: 1; min-width: 0; }
+
+/* Notifications: the bell in the header bar, and its panel */
+.bell { position: relative; }
+.bell__count { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: var(--radius-sm); background: var(--purple); color: var(--on-fill); font: 500 11px / 16px var(--font-mono); text-align: center; font-variant-numeric: tabular-nums; }
+/* In the header the bell is a dropdown like the others: it closes on an outside click or Escape. */
+.notifs { width: 360px; max-width: calc(100vw - 32px); background: var(--page); border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-md); color: var(--ink); }
+.notifs__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--hairline) solid var(--line); }
+.notifs__head h3 { font: var(--type-body-strong); }
+.notifs__list { list-style: none; margin: 0; padding: 0; max-height: min(420px, 60vh); overflow-y: auto; }
+.notifs__item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--hairline) solid var(--line); }
+.notifs__item[data-unread]::before { content: ""; position: absolute; left: 0; top: var(--space-3); bottom: var(--space-3); width: var(--rule); background: var(--sig); }
+.notifs__dot { align-self: center; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--comment); }
+.notifs__dot[data-state="ok"] { background: var(--green); }
+.notifs__dot[data-state="warn"] { background: var(--amber-text); }
+.notifs__dot[data-state="err"] { background: var(--err); }
+.notifs__text { font: var(--type-small); color: var(--soft); overflow-wrap: anywhere; }
+.notifs__item[data-unread] .notifs__text { color: var(--ink); }
+.notifs__item .ago { grid-column: 2; }
+.notifs__mark { appearance: none; min-height: var(--control-sm); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--teal); font: var(--type-label); cursor: pointer; }
+.notifs__mark:hover { background: var(--panel); }
+.notifs__none { padding: var(--space-5) var(--space-4); color: var(--comment); font: var(--type-small); }
+.notifs__foot { padding: var(--space-2) var(--space-4); font: var(--type-small); }
+
+/* State: what a list or panel says when it is empty, waiting, or failed. No spinners. */
+.state { padding: var(--space-6) var(--space-4); text-align: center; border-top: var(--hairline) solid var(--line); border-bottom: var(--hairline) solid var(--line); }
+.state__title { font: var(--type-body-strong); color: var(--ink); }
+.state__text { margin-top: var(--space-1); color: var(--comment); }
+.state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-4); }
+.state[data-role="err"] .state__title { color: var(--err); }
+.waiting { font: var(--type-mono-small); color: var(--comment); }
+.waiting::after { content: "..."; display: inline-block; width: 3ch; text-align: left; animation: bw-waiting 1.2s steps(4) infinite; }
+.skeleton { list-style: none; margin: 0; padding: 0; }
+.skeleton > li { display: grid; grid-template-columns: 1.2fr 1.6fr 60px; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: var(--hairline) solid var(--line); }
+.skeleton > li > i { height: 12px; border-radius: 2px; background: var(--panel); animation: bw-wait 1.6s ease-in-out infinite; }
+.skeleton > li:nth-child(2) > i { animation-delay: 0.2s; }
+.skeleton > li:nth-child(3) > i { animation-delay: 0.4s; }
+
+/* Tooltip: names an icon-only button on hover or focus. Never holds anything you need. */
+.tip { position: relative; display: inline-flex; }
+.tip__text { position: absolute; left: 50%; top: calc(100% + 6px); z-index: 40; transform: translateX(-50%); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--page); font: var(--type-small); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.1s; }
+.tip__text::before { content: ""; position: absolute; left: 50%; top: -4px; margin-left: -4px; border: 4px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.tip:hover .tip__text, .tip:focus-within .tip__text { opacity: 1; transition-delay: 0.4s; }
+.tip:focus-within .tip__text { transition-delay: 0s; }
+.tip[data-hidden] .tip__text { opacity: 0; transition: none; }
+
+/* Meter: how full. Ink fill; amber-text past warn, err past danger. The number always shows. */
+.meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+.meter__label { color: var(--ink); min-width: 0; }
+.meter__value { font: var(--type-mono-small); color: var(--comment); white-space: nowrap; }
+.meter__value b { font-weight: 400; color: var(--purple); }
+.meter__bar { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 2px; background: var(--panel); box-shadow: inset 0 0 0 var(--hairline) var(--line-strong); }
+.meter__fill { display: block; height: 100%; background: var(--ink); }
+.meter[data-level="warn"] .meter__fill { background: var(--amber-text); }
+.meter[data-level="warn"] .meter__value b { color: var(--amber-text); }
+.meter[data-level="err"] .meter__fill { background: var(--err); }
+.meter[data-level="err"] .meter__value b { color: var(--err); }
+
+/* Data table: hairlines, sortable headers, mono numbers on the right, the current row tinted */
+.datatable th { font: var(--type-small); white-space: nowrap; }
+.datatable th[aria-sort] { color: var(--ink); }
+.datatable__sort { appearance: none; display: inline-flex; align-items: baseline; gap: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.datatable__sort:hover { color: var(--ink); }
+.datatable__arrow { font-family: var(--font-mono); color: var(--sig); }
+.datatable th:first-child, .datatable td:first-child { padding-left: var(--space-2); }
+.datatable [data-num] { text-align: right; padding-left: var(--space-4); padding-right: var(--space-5); }
+.datatable td[data-num], .datatable td[data-mono] { font: var(--type-mono); }
+.datatable tbody tr:hover { background: var(--panel); }
+.datatable tbody tr[data-current] { background: var(--sig-tint); }
+
+/* History strip: oldest first; the group's label says the summary */
+.history { display: grid; gap: var(--space-2); }
+.history__squares { display: flex; gap: 3px; }
+.history__sq { --sq: var(--green); flex: 0 1 10px; min-width: 3px; height: 18px; border-radius: 1px; background: var(--sq); }
+.history__sq[data-hue="amber"] { --sq: var(--amber-text); }
+.history__sq[data-hue="err"] { --sq: var(--err); }
+.history__sq[data-hue="ink"] { --sq: var(--ink); }
+.history__sq[data-value="mid"] { background: linear-gradient(to top, var(--sq) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--sq); }
+.history__sq[data-value="line"] { background: none; box-shadow: inset 0 0 0 1.5px var(--sq); }
+.history__sq[data-value="none"] { background: var(--panel); }
+.history__meta { display: flex; justify-content: space-between; gap: var(--space-3); font: var(--type-mono-small); color: var(--comment); }
+
+/* Time: a relative time in mono; the exact time is in title and datetime */
+.ago { font: var(--type-mono-small); color: var(--comment); white-space: nowrap; text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; cursor: help; }
+
+/* Badge: a short mono label on a tint. Square corners. Not for state that changes. */
+.badge { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--panel); color: var(--comment); font: var(--type-mono-small); line-height: 20px; white-space: nowrap; vertical-align: 0.1em; }
+.badge[data-role="sig"] { background: var(--sig-tint); color: var(--sig); }
+.badge[data-role="purple"] { background: var(--purple-tint); color: var(--purple); }
+.badge[data-role="green"] { background: var(--green-tint); color: var(--green); }
+.badge[data-role="amber"] { background: var(--amber-tint); color: var(--amber-text); }
+.badge[data-role="err"] { background: var(--orange-tint); color: var(--err); }
+
+/* Avatar: a person. Round, so it never reads as an app tile. */
+.avatar { --size: 32px; position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); overflow: hidden; border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 var(--hairline) var(--line-strong); color: var(--ink); font: 500 calc(var(--size) * 0.4) / 1 var(--font-sans); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar[data-size="sm"] { --size: 24px; }
+.avatar[data-size="lg"] { --size: 48px; }
+.avatar[data-more] { color: var(--comment); font: var(--type-mono-small); }
+.avatar-stack { display: flex; }
+.avatar-stack > .avatar { box-shadow: 0 0 0 2px var(--page), inset 0 0 0 var(--hairline) var(--line-strong); }
+.avatar-stack > .avatar + .avatar { margin-left: -8px; }
+
+/* Tabs: views of the same thing on one page */
+.tabs { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; border-bottom: var(--hairline) solid var(--line); }
+.tabs > button, .tabs > a { appearance: none; margin-bottom: calc(-1 * var(--hairline)); padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--rule) solid transparent; background: none; color: var(--soft); font: var(--type-label); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.tabs > button:hover, .tabs > a:hover { color: var(--ink); }
+.tabs > [aria-selected="true"], .tabs > [aria-current="page"] { color: var(--ink); border-bottom-color: var(--sig); }
+.tabs__count { margin-left: var(--space-1); font: var(--type-mono-small); color: var(--purple); }
+.tabs ~ [role="tabpanel"] { padding-top: var(--space-4); }
+
+/* Breadcrumbs: where you are inside the content. Not the site: the prompt does that. */
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font: var(--type-mono); }
+.crumbs > li + li::before { content: "/"; margin-right: var(--space-2); color: var(--comment); }
+.crumbs a { color: var(--teal); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; text-decoration-thickness: var(--hairline); text-underline-offset: 3px; }
+.crumbs [aria-current] { color: var(--ink); }
+
+/* Switch: on or off at once. Square track, and the word beside it. */
+.switch { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; }
+.switch input { appearance: none; position: relative; flex: none; width: 40px; height: 22px; margin: 0; border: var(--field-border) solid var(--line-strong); border-radius: var(--radius-sm); background: var(--page); cursor: pointer; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 2px; background: var(--comment); transition: transform 0.15s; }
+.switch input:checked { border-color: var(--sig-fill); background: var(--sig-fill); }
+.switch input:checked::after { transform: translateX(18px); background: var(--on-sig); }
+.switch input:disabled { border-color: var(--line); background: var(--panel); cursor: not-allowed; }
+.switch__word { width: 3ch; font: var(--type-mono-small); color: var(--comment); }
+.switch input:checked ~ .switch__word { color: var(--ink); }
+
+/* Copy field: a value to paste elsewhere, with Copy */
+.copy { display: flex; align-items: center; min-height: var(--control); max-width: 100%; padding-left: var(--space-3); border-radius: var(--radius-sm); background: var(--panel); }
+.copy__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-mono); color: var(--ink); }
+.copy__button { appearance: none; flex: none; min-height: var(--control); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--teal); font: var(--type-label); cursor: pointer; }
+.copy__button:hover { background: var(--line); }
+.copy__button[data-done] { color: var(--green); }
+
+/* Skip link: off-screen until Tab focuses it */
+.skip { position: absolute; left: var(--space-3); top: var(--space-3); z-index: 100; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--sig-fill); color: var(--on-sig); font: var(--type-label); text-decoration: none; transform: translateY(calc(-100% - var(--space-5))); }
+.skip:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton > li > i, .waiting::after { animation: none; }
+  .switch input::after { transition: none; }
+}
+
+/* ---------- type features: last, because each font shorthand above resets them ---------- */
+/* The plain classes follow the same two rules. */
+.mono, .num, .seg > button, .bk, sup.ref a, .field input.mono { font-variant-ligatures: none; }
+.num { font-variant-numeric: tabular-nums; }
+.datatable td[data-num], .meter__value, .history__meta { font-variant-numeric: tabular-nums; }
+.datatable td[data-num], .datatable td[data-mono], .ago, .badge, .crumbs, .copy__value, .waiting, .meter__value, .switch__word, .history__meta { font-variant-ligatures: none; }

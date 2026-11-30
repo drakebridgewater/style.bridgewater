@@ -1,4 +1,4 @@
-What a list or panel shows when it has nothing, is waiting, or failed. Plain classes `.state`, `.waiting` and `.skeleton`.
+What a list or panel shows when it has nothing, is waiting, or failed. Classes `.bw-state`, `.bw-waiting`, `.bw-skeleton` (short names `.state`, `.waiting`, `.skeleton` in `plain.css`).
 
 `State({ kind, title, message, action, actions, rows })` with `kind` `empty` (default), `loading` or `error`.
 
