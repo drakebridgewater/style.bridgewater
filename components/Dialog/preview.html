@@ -13,7 +13,7 @@ function p(kids){var e=document.createElement('p');kids.forEach(function(k){e.ap
 cell(still(B.Dialog({mount:false,title:'Delete backup?',role:'red',actions:[{label:'Cancel'},{label:'Delete backup',variant:'danger'}]},
   p(['The backup ',code('nas-2026-10-17'),' and its 12 services will be removed from the NAS. This cannot be undone.'])) ),'confirm(): role red, danger button');
 cell(still(B.Dialog({mount:false,title:'Rename service',actions:[{label:'Cancel'},{label:'Save',variant:'primary'}]},
-  B.Field({label:'Hostname',value:'plex.bridgewater.digital',mono:true,hint:'Links to the old name stop working.'}))),'Dialog with a field, no role');
+  B.Field({label:'Hostname',value:'media.example.net',mono:true,hint:'Links to the old name stop working.'}))),'Dialog with a field, no role');
 cell(still(B.Dialog({mount:false,title:'Restart nas?',role:'amber',actions:[{label:'Cancel'},{label:'Restart nas',variant:'primary'}]},
   p(['3 people are streaming from it right now. They will be cut off for about 2 minutes.']))),'confirm({ danger: false }): role amber');
 
