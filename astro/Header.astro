@@ -1,0 +1,206 @@
+---
+/**
+ * The one header every app shares (the bundle's Header, rendered on the server): the skip link,
+ * the strip, the bar (wordmark with the site name, site menu, account or Sign in, apps button,
+ * notifications bell, theme toggle), the ink rule, and the prompt line.
+ *
+ * Pass the page's public `url`: behind the proxy, Astro.url has the container's host.
+ * A `bar` slot adds controls before the bell and theme toggle.
+ */
+import type { Launcher, NavAccount, NavItem, NotificationsProps } from "./types";
+import AppLauncher from "./AppLauncher.astro";
+import Icon from "./Icon.astro";
+import Notifications from "./Notifications.astro";
+import Prompt from "./Prompt.astro";
+import SkipLink from "./SkipLink.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+	/** The page's public URL. The prompt line and the site name are read off it. */
+	url: URL | string;
+	/** The signed-in user for the prompt line: "drake", or "you" signed out, "nobody" without sign-in. */
+	user: string;
+	/** Relabel path segments in the prompt, keyed by path: { "/plants/3f9a": "monstera" }. */
+	labels?: Record<string, string>;
+	/** Where the prompt's user name links. Default the family hub. */
+	userHref?: string;
+	/** Where the wordmark links. Default the family hub. */
+	home?: string;
+	/** The site name above the wordmark is the subdomain; false leaves it out, a string overrides it. */
+	site?: false | string;
+	/** Where the site name links. Default the top of this app. */
+	siteHref?: string;
+	nav?: NavItem[];
+	navLabel?: string;
+	/** Signed in: the account dropdown. */
+	account?: NavAccount;
+	/** Signed out: where Sign in goes. Default the sign-in portal, returning to this page. */
+	signIn?: string;
+	/** The hub's apps list (see getLauncher). Without it there is no apps button. */
+	launcher?: Launcher | null;
+	notifications?: NotificationsProps;
+	themeToggle?: boolean;
+	/** The skip link's target id (default "main"), or false for none. */
+	skip?: string | false;
+}
+
+const ZONE = "bridgewater.digital";
+const HOME = "https://social.bridgewater.digital";
+const p = Astro.props;
+const url = typeof p.url === "string" ? new URL(p.url) : p.url;
+const sub = url.hostname === ZONE ? null : url.hostname.endsWith(`.${ZONE}`) ? url.hostname.slice(0, -ZONE.length - 1) : url.hostname;
+const site = p.site === false ? undefined : (p.site ?? sub ?? undefined);
+const items = p.nav ?? [];
+const acct = p.account;
+const signIn = acct ? null : (p.signIn ?? `https://authelia.${ZONE}/?rd=${encodeURIComponent(url.href)}`);
+const launcher = p.launcher && (p.launcher.favorites?.length || p.launcher.sections?.length) ? p.launcher : null;
+const hasMenu = items.length > 0 || !!acct || !!signIn || !!launcher;
+---
+
+<header class="bw-header">
+	{p.skip !== false && <SkipLink target={p.skip || "main"} />}
+	<div class="bw-strip" aria-hidden="true"></div>
+	<div class="bw-container bw-header__bar">
+		<Wordmark href={p.home ?? HOME} site={site} siteHref={p.siteHref ?? `${url.origin}/`} />
+		<nav class="bw-nav" aria-label={p.navLabel ?? "Site"}>
+			<ul class="bw-nav__inline" role="list">
+				{
+					items.map((it) =>
+						it.children?.length ? (
+							<li>
+								<details class="bw-nav__sub">
+									<summary>{it.label}</summary>
+									<ul class="bw-nav__panel" role="list">
+										{it.href && (
+											<li>
+												<a href={it.href} aria-current={it.current ? "page" : undefined}>{it.label}</a>
+											</li>
+										)}
+										{it.children.map((c) => (
+											<li>
+												<a href={c.href} aria-current={c.current ? "page" : undefined}>{c.label}</a>
+											</li>
+										))}
+									</ul>
+								</details>
+							</li>
+						) : (
+							<li>
+								<a href={it.href} aria-current={it.current ? "page" : undefined}>{it.label}</a>
+							</li>
+						),
+					)
+				}
+			</ul>
+			{
+				acct ? (
+					<details class="bw-nav__account">
+						<summary class="bw-btn">{acct.label}</summary>
+						<div class="bw-nav__panel">
+							{(acct.name || acct.detail) && (
+								<p class="bw-nav__who">
+									<strong>{acct.name ?? acct.label}</strong>
+									{acct.detail && <span>{acct.detail}</span>}
+								</p>
+							)}
+							{acct.items.map((it) => <a href={it.href}>{it.label}</a>)}
+						</div>
+					</details>
+				) : (
+					signIn && <a class="bw-btn bw-nav__signin" href={signIn}>Sign in</a>
+				)
+			}
+			{
+				launcher && (
+					<button type="button" class="bw-btn bw-btn--secondary bw-btn--icon bw-nav__apps" data-launcher-open aria-haspopup="dialog" aria-controls="launcher" aria-label="Apps" title="Apps (press /)">
+						<Icon name="grid" />
+					</button>
+				)
+			}
+			{
+				hasMenu && (
+					<details class="bw-nav__drop">
+						<summary class="bw-btn">Menu</summary>
+						<ul class="bw-nav__panel" role="list">
+							{items.map((it) => (
+								<li>
+									{it.href ? (
+										<a href={it.href} aria-current={it.current ? "page" : undefined}>{it.label}</a>
+									) : (
+										<span class="bw-nav__group">{it.label}</span>
+									)}
+									{it.children?.length && (
+										<ul class="bw-nav__children" role="list">
+											{it.children.map((c) => (
+												<li>
+													<a href={c.href} aria-current={c.current ? "page" : undefined}>{c.label}</a>
+												</li>
+											))}
+										</ul>
+									)}
+								</li>
+							))}
+							{launcher && (
+								<li class:list={{ "bw-nav__section": items.length > 0 }}>
+									<button type="button" data-launcher-open aria-haspopup="dialog" aria-controls="launcher">Find an app</button>
+								</li>
+							)}
+							{acct ? (
+								<li class="bw-nav__section">
+									<span class="bw-nav__group">{acct.name ?? acct.label}</span>
+									<ul class="bw-nav__children" role="list">
+										{acct.items.map((it) => (
+											<li>
+												<a href={it.href}>{it.label}</a>
+											</li>
+										))}
+									</ul>
+								</li>
+							) : (
+								signIn && (
+									<li class="bw-nav__section">
+										<a href={signIn}>Sign in</a>
+									</li>
+								)
+							)}
+						</ul>
+					</details>
+				)
+			}
+		</nav>
+		<slot name="bar" />
+		{p.notifications && <Notifications {...p.notifications} />}
+		{p.themeToggle !== false && <ThemeToggle />}
+	</div>
+	<div class="bw-header__rule"></div>
+	<div class="bw-container bw-header__where">
+		<Prompt user={p.user} url={url} labels={p.labels} userHref={p.userHref ?? HOME} />
+	</div>
+</header>
+{launcher && <AppLauncher launcher={launcher} />}
+
+<script>
+	/* Header dropdowns close on a click outside them or on Escape (focus returns to the trigger),
+	   and opening one closes the others. */
+	const openDrops = () => document.querySelectorAll<HTMLDetailsElement>(".bw-header details[open]");
+	const closeAll = (keep?: Node | null) => {
+		for (const d of openDrops()) if (!keep || !d.contains(keep)) d.open = false;
+	};
+	document.addEventListener("click", (e) => closeAll(e.target as Node));
+	document.addEventListener("keydown", (e) => {
+		if (e.key !== "Escape") return;
+		const open = openDrops()[0];
+		if (!open) return;
+		closeAll();
+		open.querySelector("summary")?.focus();
+	});
+	document.addEventListener(
+		"toggle",
+		(e) => {
+			const d = e.target as HTMLDetailsElement;
+			if (d.open && d.closest(".bw-header")) closeAll(d);
+		},
+		true,
+	);
+</script>

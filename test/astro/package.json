@@ -1,0 +1,12 @@
+{
+  "name": "bw-astro-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "build": "node sync.mjs && astro build",
+    "preview": "node sync.mjs && astro build && astro preview",
+    "check": "node sync.mjs && astro check"
+  },
+  "devDependencies": { "astro": "^7.4.13", "@astrojs/check": "*", "typescript": "^6" }
+}

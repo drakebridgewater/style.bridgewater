@@ -1,0 +1,59 @@
+---
+/** A labelled form control with optional hint and error (the bundle's Field). */
+interface Props {
+	label?: string;
+	type?: "text" | "email" | "password" | "url" | "number" | "search" | "tel" | "date" | "select" | "textarea" | "checkbox";
+	id?: string;
+	name?: string;
+	value?: string | number;
+	placeholder?: string;
+	options?: (string | { value: string; label: string })[];
+	hint?: string;
+	error?: string;
+	mono?: boolean;
+	disabled?: boolean;
+	checked?: boolean;
+	required?: boolean;
+	rows?: number;
+	autocomplete?: string;
+}
+const p = Astro.props;
+const type = p.type ?? "text";
+const id = p.id ?? p.name ?? `bw-f-${Math.random().toString(36).slice(2, 8)}`;
+const invalid = !!p.error;
+const hintId = `${id}-hint`;
+const errId = `${id}-err`;
+const describedBy = [p.hint && hintId, invalid && errId].filter(Boolean).join(" ") || undefined;
+const opts = (p.options ?? []).map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+const control = { id, name: p.name, disabled: p.disabled, required: p.required, "aria-describedby": describedBy, "aria-invalid": invalid ? ("true" as const) : undefined };
+---
+
+{
+	type === "checkbox" ? (
+		<div class="bw-field bw-field--check" data-invalid={invalid ? "" : undefined}>
+			<input type="checkbox" checked={p.checked} {...control} aria-invalid={undefined} />
+			<div>
+				<label class="bw-field__label" for={id}>{p.label}</label>
+				{p.hint && <div class="bw-field__hint" id={hintId}>{p.hint}</div>}
+				{invalid && <div class="bw-field__error" id={errId}>{p.error}</div>}
+			</div>
+		</div>
+	) : (
+		<div class="bw-field" data-invalid={invalid ? "" : undefined}>
+			{p.label && <label class="bw-field__label" for={id}>{p.label}</label>}
+			{type === "select" ? (
+				<select class="bw-field__control" {...control}>
+					{opts.map((o) => (
+						<option value={o.value} selected={String(o.value) === String(p.value)}>{o.label}</option>
+					))}
+				</select>
+			) : type === "textarea" ? (
+				<textarea class="bw-field__control" placeholder={p.placeholder} rows={p.rows ?? 4} {...control}>{p.value}</textarea>
+			) : (
+				<input class:list={["bw-field__control", p.mono && "bw-field__control--mono"]} type={type} value={p.value} placeholder={p.placeholder} autocomplete={p.autocomplete as any} {...control} />
+			)}
+			{p.hint && <div class="bw-field__hint" id={hintId}>{p.hint}</div>}
+			{invalid && <div class="bw-field__error" id={errId}>{p.error}</div>}
+		</div>
+	)
+}

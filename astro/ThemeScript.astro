@@ -1,0 +1,18 @@
+---
+/**
+ * Put this in <head>, before the stylesheet: it sets data-theme before the page paints,
+ * from the saved choice ("bw-theme", shared with bundle.js and theme.js) or else
+ * prefers-color-scheme, so a dark page never flashes light.
+ */
+---
+
+<script is:inline>
+	(function () {
+		var t = null;
+		try {
+			t = localStorage.getItem("bw-theme");
+		} catch (e) {}
+		if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+		document.documentElement.setAttribute("data-theme", t);
+	})();
+</script>

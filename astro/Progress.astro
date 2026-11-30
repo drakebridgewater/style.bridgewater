@@ -1,0 +1,29 @@
+---
+/**
+ * Work under way: an upload, a sync, a backup run (the bundle's Progress). Thinner than a meter, in
+ * sig-bright. Without a value it slides. To move it from a client script, set the fill's width,
+ * aria-valuenow and the value text, or render it again. On success, replace it with a Notice.
+ */
+interface Props {
+	label: string;
+	value?: number;
+	max?: number;
+	/** Shown before the percent, or in its place: "1.3 / 3.1 GB". */
+	text?: string;
+	/** Turns it err and says where it stopped. */
+	failed?: boolean;
+}
+const { label, value, max = 100, text, failed } = Astro.props;
+const has = typeof value === "number";
+const v = typeof value === "number" ? Math.max(0, Math.min(value, max)) : 0;
+const frac = v / max;
+const pct = has ? `${Math.round(frac * 100)}%` : "";
+const state = failed ? "err" : has ? undefined : "indeterminate";
+const shown = failed ? (text ?? (has ? `failed at ${pct}` : "failed")) : has ? (text ? `${text}  ` : "") + pct : (text ?? "");
+---
+
+<div class="bw-progress" role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax={has ? max : undefined} aria-valuenow={has ? v : undefined} aria-valuetext={shown || label} data-state={state}>
+	<span class="bw-progress__label">{label}</span>
+	<span class="bw-progress__value">{shown}</span>
+	<span class="bw-progress__bar"><span class="bw-progress__fill" style={has ? `width:${frac * 100}%` : undefined}></span></span>
+</div>

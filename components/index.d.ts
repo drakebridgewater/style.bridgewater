@@ -153,6 +153,21 @@ export interface MeterProps {
   text?: string;
   /** Fractions of max where it turns amber and err. Default 0.8 and 0.95. */
   warn?: number; danger?: number;
+  /** A target on the bar, in the same units as value: an ink tick. */
+  mark?: number;
+  /** What the mark is, in the key under the bar: "12 d planned". */
+  markLabel?: string;
+  /** A note in the key, amber when value is past the mark: "2 d over plan". */
+  note?: string;
+}
+export interface ProgressProps {
+  label: string;
+  /** Omit while the amount of work is unknown: the bar slides. */
+  value?: number; max?: number;
+  /** Shown before the percent, or in its place: "1.3 / 3.1 GB". */
+  text?: string;
+  /** Turns it err and says where it stopped. */
+  failed?: boolean;
 }
 export interface DataTableColumn<R = any> {
   key: string; label: string;
@@ -226,6 +241,8 @@ export interface BridgewaterNamespace {
   /** Wraps an icon-only button and names it. */
   Tooltip(p: TooltipProps, target: HTMLElement): HTMLElement;
   Meter(p: MeterProps): HTMLElement;
+  /** Work under way; call update() as it moves. On success, replace it with a Notice. */
+  Progress(p: ProgressProps): HTMLElement & { update(o: Partial<ProgressProps>): void };
   DataTable<R = any>(p: DataTableProps<R>): HTMLTableElement;
   History(p: HistoryProps): HTMLElement;
   /** A relative time that keeps itself current. */

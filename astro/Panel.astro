@@ -1,0 +1,13 @@
+---
+/** The one thing that stands apart on a page: a tinted panel with a rule in its role color (the bundle's Panel). */
+interface Props {
+	role?: "teal" | "green" | "purple" | "amber" | "orange" | "pink" | "red";
+	title?: string;
+}
+const { role, title } = Astro.props;
+---
+
+<section class="bw-panel" data-role={role}>
+	{title && <h3 class="bw-panel__title">{title}</h3>}
+	<slot />
+</section>

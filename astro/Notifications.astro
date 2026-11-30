@@ -1,0 +1,53 @@
+---
+/**
+ * The bell and its panel, a header dropdown like the others (the bundle's Notifications).
+ * Header renders it when given `notifications`. Mark all read clears the bar and count in the
+ * page and fires a "bw-notifications-read" event on the element for the app to save.
+ */
+import type { NotificationsProps } from "./types";
+import Icon from "./Icon.astro";
+import Time from "./Time.astro";
+
+type Props = NotificationsProps;
+const { items = [], title = "Notifications", href, hrefLabel = "All notifications", empty = "Nothing new." } = Astro.props;
+const unread = items.filter((i) => i.unread).length;
+---
+
+<details class="bw-notifs-drop" data-bw-notifs>
+	<summary class="bw-btn bw-btn--secondary bw-btn--icon bw-bell" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
+		<Icon name="bell" />
+		<span class="bw-bell__count" hidden={!unread}>{unread > 99 ? "99+" : unread}</span>
+	</summary>
+	<div class="bw-notifs">
+		<div class="bw-notifs__head">
+			<h3>{title}</h3>
+			<button type="button" class="bw-notifs__mark" hidden={!unread}>Mark all read</button>
+		</div>
+		<ul class="bw-notifs__list" role="list">
+			{items.length === 0 && <li class="bw-notifs__none">{empty}</li>}
+			{
+				items.map((it) => (
+					<li class="bw-notifs__item" data-unread={it.unread ? "" : undefined}>
+						<span class="bw-notifs__dot" data-state={it.state} aria-hidden="true" />
+						<p class="bw-notifs__text">{it.href ? <a href={it.href}>{it.text}</a> : it.text}</p>
+						{it.time !== undefined && <Time date={it.time} />}
+					</li>
+				))
+			}
+		</ul>
+		{href && <div class="bw-notifs__foot"><a href={href}>{hrefLabel}</a></div>}
+	</div>
+</details>
+
+<script>
+	for (const drop of document.querySelectorAll<HTMLDetailsElement>("[data-bw-notifs]")) {
+		const mark = drop.querySelector<HTMLButtonElement>(".bw-notifs__mark")!;
+		mark.addEventListener("click", () => {
+			for (const li of drop.querySelectorAll("[data-unread]")) li.removeAttribute("data-unread");
+			drop.querySelector<HTMLElement>(".bw-bell__count")!.hidden = true;
+			drop.querySelector("summary")!.setAttribute("aria-label", "Notifications");
+			mark.hidden = true;
+			drop.dispatchEvent(new CustomEvent("bw-notifications-read", { bubbles: true }));
+		});
+	}
+</script>

@@ -18,3 +18,4 @@ export declare const State: BridgewaterNamespace["State"], Tooltip: BridgewaterN
 export declare const History: BridgewaterNamespace["History"], Time: BridgewaterNamespace["Time"], ago: BridgewaterNamespace["ago"], Badge: BridgewaterNamespace["Badge"];
 export declare const Avatar: BridgewaterNamespace["Avatar"], Avatars: BridgewaterNamespace["Avatars"], Tabs: BridgewaterNamespace["Tabs"], Breadcrumbs: BridgewaterNamespace["Breadcrumbs"];
 export declare const Switch: BridgewaterNamespace["Switch"], CopyField: BridgewaterNamespace["CopyField"], SkipLink: BridgewaterNamespace["SkipLink"];
+export declare const Progress: BridgewaterNamespace["Progress"];

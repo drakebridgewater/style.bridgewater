@@ -1,0 +1,10 @@
+---
+/** A state: a dot and a mono word (the bundle's Status). */
+interface Props {
+	state?: "public" | "ok" | "private" | "attention" | "down" | "off";
+	label?: string;
+}
+const { state = "off", label } = Astro.props;
+---
+
+<span class="bw-status" data-state={state}>{label ?? state}</span>

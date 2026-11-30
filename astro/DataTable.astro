@@ -1,0 +1,111 @@
+---
+/**
+ * Columns of facts (the bundle's DataTable). Rendered on the server; sortable headers re-order the
+ * rows in the browser. A cell's sort value is the row's raw field, or the column's sortValue.
+ */
+interface Column {
+	key: string;
+	label: string;
+	/** Right-aligned mono numbers. */
+	num?: boolean;
+	mono?: boolean;
+	sortable?: boolean;
+	/** The cell's text; default the row's field. */
+	format?: (row: any) => string;
+	sortValue?: (row: any) => string | number;
+}
+interface Props {
+	columns: Column[];
+	rows: Record<string, any>[];
+	rowKey?: string;
+	current?: unknown;
+	sort?: { key: string; dir: "asc" | "desc" };
+}
+const { columns, rowKey, current, sort } = Astro.props;
+const val = (r: any, c: Column) => (c.sortValue ? c.sortValue(r) : r[c.key]);
+const rows = [...Astro.props.rows];
+if (sort) {
+	const c = columns.find((x) => x.key === sort.key);
+	if (c)
+		rows.sort((a, b) => {
+			const x = val(a, c), y = val(b, c);
+			const r = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), undefined, { numeric: true });
+			return sort.dir === "desc" ? -r : r;
+		});
+}
+---
+
+<table class="bw-datatable" data-bw-datatable>
+	<thead>
+		<tr>
+			{
+				columns.map((c) => {
+					const on = sort?.key === c.key;
+					return (
+						<th scope="col" data-num={c.num ? "" : undefined} data-key={c.key} aria-sort={on ? (sort!.dir === "desc" ? "descending" : "ascending") : undefined}>
+							{c.sortable === false ? (
+								c.label
+							) : (
+								<button type="button" class="bw-datatable__sort">
+									{c.label}
+									{on && <span class="bw-datatable__arrow" aria-hidden="true">{sort!.dir === "desc" ? "↓" : "↑"}</span>}
+								</button>
+							)}
+						</th>
+					);
+				})
+			}
+		</tr>
+	</thead>
+	<tbody>
+		{
+			rows.map((r) => {
+				const isCur = rowKey !== undefined && r[rowKey] === current;
+				return (
+					<tr data-current={isCur ? "" : undefined} aria-current={isCur ? "true" : undefined}>
+						{columns.map((c) => {
+							const raw = val(r, c);
+							const shown = c.format ? c.format(r) : r[c.key];
+							return (
+								<td data-num={c.num ? "" : undefined} data-mono={c.mono ? "" : undefined} data-sort={raw === null || raw === undefined ? "" : String(raw)} data-sort-num={typeof raw === "number" ? "" : undefined}>
+									{shown === null || shown === undefined || shown === "" ? "—" : shown}
+								</td>
+							);
+						})}
+					</tr>
+				);
+			})
+		}
+	</tbody>
+</table>
+
+<script>
+	for (const table of document.querySelectorAll<HTMLTableElement>("[data-bw-datatable]")) {
+		const ths = [...table.tHead!.rows[0].cells];
+		ths.forEach((th, i) => {
+			const btn = th.querySelector<HTMLButtonElement>(".bw-datatable__sort");
+			if (!btn) return;
+			btn.addEventListener("click", () => {
+				const dir = th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc";
+				const body = table.tBodies[0];
+				const rows = [...body.rows];
+				rows.sort((a, b) => {
+					const x = a.cells[i], y = b.cells[i];
+					const r = x.hasAttribute("data-sort-num") && y.hasAttribute("data-sort-num") ? Number(x.dataset.sort) - Number(y.dataset.sort) : (x.dataset.sort ?? "").localeCompare(y.dataset.sort ?? "", undefined, { numeric: true });
+					return dir === "desc" ? -r : r;
+				});
+				body.append(...rows);
+				for (const other of ths) {
+					other.removeAttribute("aria-sort");
+					other.querySelector(".bw-datatable__arrow")?.remove();
+				}
+				th.setAttribute("aria-sort", dir === "desc" ? "descending" : "ascending");
+				const arrow = document.createElement("span");
+				arrow.className = "bw-datatable__arrow";
+				arrow.setAttribute("aria-hidden", "true");
+				arrow.textContent = dir === "desc" ? "↓" : "↑";
+				btn.appendChild(arrow);
+			});
+		});
+	}
+</script>

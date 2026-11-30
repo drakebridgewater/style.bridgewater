@@ -1,0 +1,11 @@
+<!-- @dsCard group="Data" height=220 subtitle="Work under way: upload, sync, backup" -->
+<div id="root" style="padding:24px;display:grid;gap:20px;max-width:420px"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+var p=B.Progress({label:'photos-2026.zip',value:42,text:'1.3 / 3.1 GB'});r.appendChild(p);
+r.appendChild(B.Progress({label:'Checking backups',text:'waiting'}));
+r.appendChild(B.Progress({label:'receipts.pdf',value:71,failed:true}));
+var v=42;setInterval(function(){v=v>=100?0:v+3;p.update({value:v,text:(3.1*v/100).toFixed(1)+' / 3.1 GB'});},600);
+})();
+</script>

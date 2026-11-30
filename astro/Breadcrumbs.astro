@@ -1,0 +1,19 @@
+---
+/** Where you are inside the content (the bundle's Breadcrumbs). Not the site: the prompt does that. */
+interface Props {
+	items: { label: string; href?: string }[];
+	label?: string;
+}
+const { items, label = "Breadcrumb" } = Astro.props;
+---
+
+<nav aria-label={label}>
+	<ol class="bw-crumbs">
+		{
+			items.map((it, i) => {
+				const last = i === items.length - 1;
+				return <li>{last || !it.href ? <span aria-current={last ? "page" : undefined}>{it.label}</span> : <a href={it.href}>{it.label}</a>}</li>;
+			})
+		}
+	</ol>
+</nav>

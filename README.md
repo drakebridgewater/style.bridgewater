@@ -136,10 +136,10 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 
 ## Feedback, data and controls
 
-Sixteen more pieces, each a `Bridgewater.*` component and a `bw-` class you can also write by hand: `Meter` draws `<div class="bw-meter">`, and a page without the JS can write the same markup. Variants are data attributes: `data-role`, `data-level`, `data-size`. Each folder in `components/` has the rules.
+More pieces, each a `Bridgewater.*` component and a `bw-` class you can also write by hand: `Meter` draws `<div class="bw-meter">`, and a page without the JS can write the same markup. Variants are data attributes: `data-role`, `data-level`, `data-size`. Each folder in `components/` has the rules.
 
 - Messages: `Banner` (one site-wide message under the header rule), `Notice` and `toast()` (what happened after an action; errors stay until dismissed), `Notifications` (the bell in the header, with a purple unread count), `State` (empty, loading and error; no spinners), `Tooltip` (names an icon-only button, never holds anything you need).
-- Data: `Meter` (ink fill, amber-text past warn, err past danger, the percent always shown), `DataTable` (sortable, mono numbers on the right), `History` (a strip of squares with a spoken summary), `Time` (a relative time that keeps itself current), `Badge` (mono on a tint, square corners), `Avatar` and `Avatars` (round, neutral).
+- Data: `Meter` (ink fill, amber-text past warn, err past danger, the percent always shown, an optional target mark), `Progress` (work under way, thinner and in `sig-bright`), `DataTable` (sortable, mono numbers on the right), `History` (a strip of squares with a spoken summary), `Time` (a relative time that keeps itself current), `Badge` (mono on a tint, square corners), `Avatar` and `Avatars` (round, neutral).
 - Controls: `Tabs` (views of one thing; `.bw-seg`-style toggles stay for ranges and filters), `Breadcrumbs` (inside the content; the prompt line is the site breadcrumb), `Switch` (square track, the word beside it), `CopyField`, `SkipLink` (the `Header` adds it).
 
 ## Plain classes
@@ -155,6 +155,10 @@ Sixteen more pieces, each a `Bridgewater.*` component and a `bw-` class you can 
 <link rel="stylesheet" href="/brand/plain.css"> <!-- opt-in, after bridgewater.css -->
 <script src="/brand/theme.js"></script>          <!-- for .theme-toggle, without bundle.js -->
 ```
+
+## Astro apps
+
+The same components ship as Astro components in `astro/`, rendered on the server with the same `bw-` markup, for the Astro apps: `Header`, `Meter`, `State`, `Tabs` and the rest, plus `ThemeScript` for the head and `getLauncher()` for the apps launcher. Their sync script copies the folder to `src/components/bridgewater/`. See `astro/README.md`; `test/astro` checks that each one matches its `bundle.js` twin.
 
 ## Using it in another app
 
