@@ -1,0 +1,9 @@
+<!-- @dsCard group="Controls" height=90 subtitle="Where you are inside the content" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+cell(B.Breadcrumbs({label:'Folder',items:[{label:'media',href:'#'},{label:'films',href:'#'},{label:'1990s',href:'#'},{label:'heat-1995'}]}));
+})();
+</script>

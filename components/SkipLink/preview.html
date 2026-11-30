@@ -1,0 +1,9 @@
+<!-- @dsCard group="Controls" height=100 subtitle="Jumps past the header" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+var a=B.SkipLink();a.style.position='static';a.style.transform='none';cell(a);
+})();
+</script>

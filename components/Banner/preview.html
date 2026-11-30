@@ -1,0 +1,11 @@
+<!-- @dsCard group="Feedback" height=230 subtitle="Site-wide message under the header rule" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+cell(B.Banner({message:'Backups move to the new disk on Sunday night.',action:{label:'Details',href:'#'}}));
+cell(B.Banner({role:'attention',message:'The certificate expires in 6 days.',action:{label:'Renew',href:'#'}}));
+cell(B.Banner({role:'err',dismiss:false,message:'nas is down.'}));
+})();
+</script>

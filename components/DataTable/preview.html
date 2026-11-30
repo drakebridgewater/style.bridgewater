@@ -1,0 +1,9 @@
+<!-- @dsCard group="Data" height=300 subtitle="Columns of facts, sortable" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+cell(B.DataTable({rowKey:'name',current:'backup',sort:{key:'name',dir:'asc'},columns:[{key:'name',label:'Service'},{key:'host',label:'Host',mono:true},{key:'cpu',label:'CPU',num:true,render:function(r){return r.cpu.toFixed(1)+'%';}},{key:'up',label:'Up',num:true},{key:'state',label:'State',sortable:false,render:function(r){return B.Status({state:r.state});}}],rows:[{name:'jellyfin',host:'nas',cpu:18.4,up:'3 d',state:'ok'},{name:'backup',host:'nas',cpu:0,up:null,state:'down'},{name:'traefik',host:'router',cpu:0.6,up:'41 d',state:'attention'}]})).style.width='100%';
+})();
+</script>

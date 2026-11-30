@@ -19,6 +19,7 @@
     "./bridgewater.css": "./components/bridgewater.css",
     "./bundle.css": "./components/bundle.css",
     "./bundle.js": "./components/bundle.js",
+    "./theme.js": "./components/theme.js",
     "./fonts/*": "./components/fonts/*",
     "./assets/*": "./assets/*",
     "./package.json": "./package.json"
@@ -31,6 +32,7 @@
     "components/bridgewater.css",
     "components/bundle.css",
     "components/bundle.js",
+    "components/theme.js",
     "components/index.d.ts",
     "components/index.mjs",
     "components/index.d.mts",

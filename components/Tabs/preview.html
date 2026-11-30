@@ -1,0 +1,9 @@
+<!-- @dsCard group="Controls" height=170 subtitle="Views of the same thing" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+cell(B.Tabs({label:'Service',tabs:[{label:'Overview',panel:'The overview.'},{label:'Logs',count:12,panel:'The logs.'},{label:'Backups',count:30,panel:'The backups.'},{label:'Settings',panel:'The settings.'}]})).style.width='100%';
+})();
+</script>
