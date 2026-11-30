@@ -158,15 +158,63 @@ Sixteen more pieces, each a `Bridgewater.*` component and a `bw-` class you can 
 
 ## Using it in another app
 
-Install it from GitHub, pinned to a major version. Only tagged releases are installed, never whatever is on `main`:
+Install it from GitHub at a release tag. Only tagged releases are installed, never whatever is on `main`, and a plain `node:*-slim` Docker image installs it without git (npm fetches GitHub's tarball over HTTPS):
 
 ```bash
-npm install github:drakebridgewater/style.bridgewater#semver:^1
+npm install github:drakebridgewater/style.bridgewater#v2.1.0
 ```
 
-To take the latest colors and components, run the same command again: it moves to the newest `1.x` release and records the exact commit in the lockfile. A `2.0.0` release is never picked up until you change `^1` to `^2`.
+Renovate keeps it current: with the Renovate app on the app's repo and this `renovate.json`, it opens a pull request for each new tag, and holds a new major in its own pull request so it is never merged by accident:
 
-Then load the stylesheet and the components (add `plain.css` after it only for hand-written pages; see [Plain classes](#plain-classes)). `bridgewater.css` is `tokens.css` and `bundle.css` together, and expects the fonts in `fonts/` next to it, so serve `node_modules/@drakebridgewater/style/components/` as-is (or copy it into your static folder in your build):
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    { "matchPackageNames": ["@drakebridgewater/style"], "groupName": "bridgewater style", "rangeStrategy": "pin" }
+  ]
+}
+```
+
+### Copying it into the app: bridgewater-copy
+
+Most apps serve the stylesheet, fonts and icons from their own folders. The package's `bridgewater-copy` command copies them there from `node_modules`, as a `bridgewater.json` next to the app's `package.json` says, so no app keeps its own copy script:
+
+```json
+{
+  "sig": "green",
+  "styles": "src/styles/bridgewater",
+  "icons": "public",
+  "include": ["bridgewater.css", "fonts", "tokens.json", "shapes.json"],
+  "manifest": { "name": "Family hub", "short_name": "Family", "start_url": "/" }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `sig` | The app's signature hue: `teal`, `green`, `purple`, `amber`, `orange` or `pink`. It picks the icon set. Set the same hue in the page (`data-sig` or `init({ sig })`). |
+| `styles` | The folder the stylesheet, fonts and a `VERSION` file go in. The command owns it and empties it each run, so keep nothing else there. |
+| `include` | What goes in `styles`. Default `["bridgewater.css", "fonts"]`. Also `bundle.js`, `index.d.ts`, `plain.css`, `theme.js`, `tokens.css`, `tokens.json`, `tokens.mjs`, and `shapes.json` (the mark, logotype, icon, skyline and site-name geometry, for drawing the components on the server). |
+| `icons` | Optional. Where the favicons, app icons and `og-image.png` go (the site root, usually `public`), in the app's hue. |
+| `manifest` | Optional. Fields written over the style's `site.webmanifest` into `icons`. Leave it out to keep a hand-written manifest. |
+
+Run it before every build and dev server, and git-ignore what it writes:
+
+```json
+"scripts": { "predev": "bridgewater-copy", "prebuild": "bridgewater-copy" }
+```
+
+An app with no build step runs it in `postinstall`, and in its Dockerfile from a stage that installs only the style, so the runtime image stays free of dependencies:
+
+```dockerfile
+FROM node:24-alpine AS brand
+WORKDIR /app
+COPY package.json package-lock.json bridgewater.json ./
+RUN npm ci --no-audit --no-fund --ignore-scripts && npx bridgewater-copy
+# then, in the runtime stage: COPY --from=brand /app/public ./public
+```
+
+Then load the stylesheet and the components (add `plain.css` after it only for hand-written pages; see [Plain classes](#plain-classes)). `bridgewater.css` is `tokens.css` and `bundle.css` together, and expects the fonts in `fonts/` next to it, so serve what `bridgewater-copy` writes (or `node_modules/@drakebridgewater/style/components/` as-is):
 
 ```html
 <link rel="stylesheet" href="/brand/bridgewater.css"> <!-- tokens.css + bundle.css; fonts in /brand/fonts/ -->
