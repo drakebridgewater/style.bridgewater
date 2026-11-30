@@ -5,6 +5,9 @@
   "private": true,
   "license": "UNLICENSED",
   "repository": "github:drakebridgewater/style.bridgewater",
+  "bin": {
+    "bridgewater-copy": "scripts/copy.mjs"
+  },
   "exports": {
     ".": {
       "types": "./components/index.d.mts",
@@ -40,6 +43,7 @@
     "components/index.d.mts",
     "components/fonts",
     "assets",
+    "scripts/copy.mjs",
     "CHANGELOG.md"
   ],
   "scripts": {
