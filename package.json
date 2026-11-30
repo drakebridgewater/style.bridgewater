@@ -46,7 +46,8 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
     "version": "node scripts/build.mjs && git add tokens.css tokens.mjs tokens.d.mts components/bridgewater.css README.md assets assets-src",
-    "pngs": "node scripts/pngs.mjs"
+    "pngs": "node scripts/pngs.mjs",
+    "apps": "node scripts/apps.mjs"
   },
   "engines": {
     "node": ">=18"

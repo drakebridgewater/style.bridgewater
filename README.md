@@ -158,6 +158,8 @@ Sixteen more pieces, each a `Bridgewater.*` component and a `bw-` class you can 
 
 ## Using it in another app
 
+Self-hosted apps keep a committed copy of the style, made by `scripts/sync.mjs` from a release tag and described by a `bridgewater.json` in the app; `node scripts/apps.mjs` lists every app with the release it has and updates them all at once. [SYNC.md](SYNC.md) has the config and the release flow. Apps with a bundler and access to this repo can install it instead:
+
 Install it from GitHub, pinned to a major version. Only tagged releases are installed, never whatever is on `main`:
 
 ```bash
@@ -218,7 +220,7 @@ Versions follow what an app on `^1` can take without changes:
 npm version minor
 ```
 
-That runs the build, commits the generated files with the new version and tags it (`v1.1.0`). Push the commit and the tag with `git push --follow-tags`, and add a line to `CHANGELOG.md` saying what changed.
+That runs the build, commits the generated files with the new version and tags it (`v1.1.0`). Push the commit and the tag with `git push --follow-tags`, and add a line to `CHANGELOG.md` saying what changed. Then `node scripts/apps.mjs --bump --pr` opens a pull request in every app that can take it (see [SYNC.md](SYNC.md)).
 
 ## Never
 
