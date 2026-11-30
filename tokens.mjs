@@ -1,5 +1,5 @@
-// Bridgewater tokens 2.0.1. Generated from tokens.json by scripts/build.mjs. Do not edit; change tokens.json and run npm run build.
-export const version = "2.0.1";
+// Bridgewater tokens 2.1.0. Generated from tokens.json by scripts/build.mjs. Do not edit; change tokens.json and run npm run build.
+export const version = "2.1.0";
 /** Every color token as a resolved hex, per theme: colors.dark.teal. */
 export const colors = {
   "light": {
