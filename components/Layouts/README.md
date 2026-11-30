@@ -12,7 +12,7 @@ Every page has the same frame: `body.bw-page`, the `Header`, `main.bw-main.bw-co
     </div>
     <!-- Rows, a table, or sections -->
   </main>
-  <footer class="bw-footer"><div class="bw-container"><span>omega.bridgewater.digital · v2.4.1</span><a href="https://bridgewater.digital">bridgewater.digital</a></div></footer>
+  <footer class="bw-footer"><div class="bw-container"><span>server.example.net · v2.4.1</span><a href="https://bridgewater.digital">bridgewater.digital</a></div></footer>
 </body>
 ```
 

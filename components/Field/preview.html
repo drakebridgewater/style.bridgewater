@@ -10,7 +10,7 @@ var HUES=['teal','green','purple','amber','orange','pink'];
 r.style.display='grid';r.style.gridTemplateColumns='repeat(auto-fit,minmax(240px,1fr))';r.style.alignItems='start';
 function add(f){r.appendChild(f);}
 add(B.Field({label:'Display name',value:'Drake',hint:'Shown next to your prompt.'}));
-add(B.Field({label:'Hostname',value:'nas.bridgewater.digital',mono:true}));
+add(B.Field({label:'Hostname',value:'nas.example.net',mono:true}));
 add(B.Field({label:'Visibility',type:'select',options:['Private','Public'],value:'Private'}));
 add(B.Field({label:'Port',value:'80a',error:'Use digits only, for example 8080.',mono:true}));
 add(B.Field({label:'Notes',type:'textarea',value:'Backs up nightly.'}));
