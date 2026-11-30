@@ -2,7 +2,7 @@
 
 Each release, newest first. Color changes name the token and the old and new value.
 
-## Unreleased
+## 2.1.0
 
 - `bridgewater-copy` (the package's `bin`) copies the installed style into an app's folders as its `bridgewater.json` says: the stylesheet, fonts and any of `bundle.js`, `plain.css`, `theme.js`, the token files and `shapes.json`; the favicons, app icons and og-image in the app's hue; and the manifest with the app's own fields. Apps install the style from a release tag and let Renovate open the update pull requests, instead of each keeping a copied sync script. See "Using it in another app" in the README.
 - Plain classes for hand-written pages, in an opt-in `plain.css` (`@drakebridgewater/style/plain.css`, load it after `bridgewater.css`; see `components/Plain`): `.kv`, `.dot.ok|warn|err`, `.keyrow` / `.step` / `.sq.full|line|mid` with `.h-green|amber`, `.panel` and `.panel.alert`, `.steps`, `.field`, `.btn` and `.btn.quiet`, `.actions`, `.seg` and `.bk`, `.notes`, `.theme-toggle`, the role colors `.public`, `.private`, `.num`, `.warn`, `.err`, and the type helpers `.title`, `.lede`, `.soft`, `.muted`, `.mono`, `.stack`.
