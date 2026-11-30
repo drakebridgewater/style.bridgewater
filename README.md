@@ -136,25 +136,25 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 
 ## Feedback, data and controls
 
-Sixteen more pieces, each a `Bridgewater.*` component and a plain class of the same name (`Meter` draws `.bw-meter`; a hand-written page uses `.meter`). Variants are data attributes on both: `data-role`, `data-level`, `data-size`. Each folder in `components/` has the rules.
+Sixteen more pieces, each a `Bridgewater.*` component and a `bw-` class you can also write by hand: `Meter` draws `<div class="bw-meter">`, and a page without the JS can write the same markup. Variants are data attributes: `data-role`, `data-level`, `data-size`. Each folder in `components/` has the rules.
 
 - Messages: `Banner` (one site-wide message under the header rule), `Notice` and `toast()` (what happened after an action; errors stay until dismissed), `Notifications` (the bell in the header, with a purple unread count), `State` (empty, loading and error; no spinners), `Tooltip` (names an icon-only button, never holds anything you need).
 - Data: `Meter` (ink fill, amber-text past warn, err past danger, the percent always shown), `DataTable` (sortable, mono numbers on the right), `History` (a strip of squares with a spoken summary), `Time` (a relative time that keeps itself current), `Badge` (mono on a tint, square corners), `Avatar` and `Avatars` (round, neutral).
-- Controls: `Tabs` (views of one thing; `.seg` stays for ranges and filters), `Breadcrumbs` (inside the content; the prompt line is the site breadcrumb), `Switch` (square track, the word beside it), `CopyField`, `SkipLink` (the `Header` adds it).
+- Controls: `Tabs` (views of one thing; `.bw-seg`-style toggles stay for ranges and filters), `Breadcrumbs` (inside the content; the prompt line is the site breadcrumb), `Switch` (square track, the word beside it), `CopyField`, `SkipLink` (the `Header` adds it).
 
 ## Plain classes
 
-For pages written by hand that load `bridgewater.css` without `bundle.js`: short, unprefixed classes on the same tokens. `components/Plain` lists each one and which `bw-` piece it matches.
+`plain.css` is opt-in: short, unprefixed names for pages written by hand. Load it after `bridgewater.css`. `bridgewater.css` only ever adds `bw-` names, so an app's own `.toast` or `.panel` is never restyled by an update; adopt a shared piece by switching that markup to its `bw-` name.
 
-- Data: `.kv` key/value rows, `.dot.ok|warn|err` status dots, `.keyrow` of `.step`s with `.sq.full|line|mid` and `.h-green|amber` (a key for what a site's steps measure), `.steps` numbered lists.
-- Surfaces: `.panel` and `.panel.alert` (amber) tinted panels, one per view.
-- Controls: `.field` form fields, `.btn` and `.btn.quiet` buttons, `.actions` button rows, `.seg` mono toggle groups (the current button is bracketed: `.on` or `aria-pressed="true"`), and `.bk` to bracket any other control.
-- Notes: `.notes` footnotes.
-- `.theme-toggle`, the light/dark switch, with `theme.js` (load it in `<head>`; it shares the saved choice with `bundle.js`).
-- Role colors: `.public`, `.private`, `.num`, `.warn`, `.err`.
-- Type helpers: `.title`, `.lede`, `.soft`, `.muted`, `.mono`, `.stack`.
+- Short names for the sixteen above: `.banner`, `.notice`, `.toast`, `.meter`, `.datatable`, `.tabs`, `.switch`, `.copy` and the rest, with the same markup and data attributes as their `bw-` twins.
+- A first set with no `bw-` twin yet: `.kv` key/value rows, `.dot.ok|warn|err` status dots, `.keyrow` of `.step`s with `.sq.full|line|mid` and `.h-green|amber`, `.steps` numbered lists, `.panel` and `.panel.alert`, `.field`, `.btn` and `.btn.quiet`, `.actions`, `.seg` toggle groups and `.bk` brackets, `.notes` footnotes, and `.theme-toggle` with `theme.js`.
+- Role colors `.public`, `.private`, `.num`, `.warn`, `.err`, and type helpers `.title`, `.lede`, `.soft`, `.muted`, `.mono`, `.stack`.
 
-The names are generic, so an app with its own stylesheet uses the `bw-` pieces instead.
+```html
+<link rel="stylesheet" href="/brand/bridgewater.css">
+<link rel="stylesheet" href="/brand/plain.css"> <!-- opt-in, after bridgewater.css -->
+<script src="/brand/theme.js"></script>          <!-- for .theme-toggle, without bundle.js -->
+```
 
 ## Using it in another app
 
@@ -166,7 +166,7 @@ npm install github:drakebridgewater/style.bridgewater#semver:^1
 
 To take the latest colors and components, run the same command again: it moves to the newest `1.x` release and records the exact commit in the lockfile. A `2.0.0` release is never picked up until you change `^1` to `^2`.
 
-Then load the stylesheet and the components. `bridgewater.css` is `tokens.css` and `bundle.css` together, and expects the fonts in `fonts/` next to it, so serve `node_modules/@drakebridgewater/style/components/` as-is (or copy it into your static folder in your build):
+Then load the stylesheet and the components (add `plain.css` after it only for hand-written pages; see [Plain classes](#plain-classes)). `bridgewater.css` is `tokens.css` and `bundle.css` together, and expects the fonts in `fonts/` next to it, so serve `node_modules/@drakebridgewater/style/components/` as-is (or copy it into your static folder in your build):
 
 ```html
 <link rel="stylesheet" href="/brand/bridgewater.css"> <!-- tokens.css + bundle.css; fonts in /brand/fonts/ -->

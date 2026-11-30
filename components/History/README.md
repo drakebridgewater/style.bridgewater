@@ -1,4 +1,4 @@
-A row of squares, oldest first: uptime or a habit over days. Plain classes `.history`, `.history__squares`, `.history__sq` and `.history__meta`; component `History`.
+A row of squares, oldest first: uptime or a habit over days. Classes `.bw-history`, `.bw-history__squares`, `.bw-history__sq`, `.bw-history__meta` (short names `.history`, `.history__squares`, `.history__sq`, `.history__meta` in `plain.css`); component `History`.
 
 Provide `days` (each `full`, `mid`, `line` or `none`, or `{ value, hue }`) and `label`, and optionally `hue` (`green` default, `amber`, `err`, `ink`), `start`, `summary` and `end`.
 

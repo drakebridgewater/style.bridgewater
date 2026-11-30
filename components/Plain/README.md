@@ -1,4 +1,6 @@
-Plain classes: short, unprefixed names for pages written by hand (a static site, a single HTML file) that load `bridgewater.css` without building with `Bridgewater.*`. They use the same tokens and rules as the `bw-` pieces, and several are the same thing under a shorter name.
+Plain classes: short, unprefixed names for pages written by hand (a static site, a single HTML file). They live in `plain.css`, which is opt-in: load it after `bridgewater.css`. `bridgewater.css` itself only adds `bw-` names, so no update can restyle an app's own classes.
+
+The sixteen feedback, data and control pieces (`Banner`, `Meter`, `Tabs` and the rest) also have short names here: `.banner` is `.bw-banner`, with the same markup and data attributes. Their folders describe them. This page lists the first set, which has no `bw-` twin yet.
 
 | Class | What it is | Same as |
 |---|---|---|
@@ -18,7 +20,7 @@ Plain classes: short, unprefixed names for pages written by hand (a static site,
 | `.title` `.lede` `.soft` `.muted` `.mono` `.stack` | Type helpers: `h1` size, a larger `soft` intro paragraph, `soft`, `comment`, Fira Code, a column with `space-4` gaps. | `.bw-soft`, `.bw-comment`, `.bw-mono`, `.bw-stack` |
 
 - `.err` and `.dot.err` use the `err` token, a deeper orange close to red. Red itself stays for what is destructive or what you did wrong.
-- These names are generic (`.warn`, `.title`, `.btn`). In an app with its own stylesheet, use the `bw-` pieces instead, so nothing collides.
+- These names are generic (`.warn`, `.title`, `.btn`), which is why they are opt-in. In an app with its own stylesheet, use the `bw-` pieces instead.
 
 ## theme.js
 
@@ -26,6 +28,7 @@ For a page without `bundle.js`. Load it in `<head>` so the theme is set before t
 
 ```html
 <link rel="stylesheet" href="/brand/bridgewater.css">
+<link rel="stylesheet" href="/brand/plain.css">
 <script src="/brand/theme.js"></script>
 ...
 <button class="theme-toggle"></button>

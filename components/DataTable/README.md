@@ -1,4 +1,4 @@
-Columns of facts. Plain class `.datatable` on a `table`; component `DataTable`.
+Columns of facts. Classes `.bw-datatable` (short names `.datatable` in `plain.css`) on a `table`; component `DataTable`.
 
 Provide `columns` (`{ key, label, num, mono, sortable, render, sortValue }`) and `rows`, and optionally `rowKey` with `current` (that row is tinted), `sort` (`{ key, dir }`) and `onSort`.
 

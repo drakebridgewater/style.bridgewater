@@ -4,11 +4,12 @@ Each release, newest first. Color changes name the token and the old and new val
 
 ## Unreleased
 
-- Plain classes for hand-written pages (`components/Plain`): `.kv`, `.dot.ok|warn|err`, `.keyrow` / `.step` / `.sq.full|line|mid` with `.h-green|amber`, `.panel` and `.panel.alert`, `.steps`, `.field`, `.btn` and `.btn.quiet`, `.actions`, `.seg` and `.bk`, `.notes`, `.theme-toggle`, the role colors `.public`, `.private`, `.num`, `.warn`, `.err`, and the type helpers `.title`, `.lede`, `.soft`, `.muted`, `.mono`, `.stack`.
+- Plain classes for hand-written pages, in an opt-in `plain.css` (`@drakebridgewater/style/plain.css`, load it after `bridgewater.css`; see `components/Plain`): `.kv`, `.dot.ok|warn|err`, `.keyrow` / `.step` / `.sq.full|line|mid` with `.h-green|amber`, `.panel` and `.panel.alert`, `.steps`, `.field`, `.btn` and `.btn.quiet`, `.actions`, `.seg` and `.bk`, `.notes`, `.theme-toggle`, the role colors `.public`, `.private`, `.num`, `.warn`, `.err`, and the type helpers `.title`, `.lede`, `.soft`, `.muted`, `.mono`, `.stack`.
 - `theme.js` (`@drakebridgewater/style/theme.js`): the light/dark switch for pages without `bundle.js`. It wires every `button.theme-toggle` and shares the saved choice with `bundle.js`.
-- New components, each also a plain class: `Banner`, `Notice` and `toast()`, `Notifications`, `State` (empty, loading, error), `Tooltip`, `Meter`, `DataTable`, `History`, `Time` and `ago()`, `Badge`, `Avatar` and `Avatars`, `Tabs`, `Breadcrumbs`, `Switch`, `CopyField` and `SkipLink`.
+- New components, each a `bw-` class usable by hand as well as through `Bridgewater.*`, with short names in `plain.css`: `Banner`, `Notice` and `toast()`, `Notifications`, `State` (empty, loading, error), `Tooltip`, `Meter`, `DataTable`, `History`, `Time` and `ago()`, `Badge`, `Avatar` and `Avatars`, `Tabs`, `Breadcrumbs`, `Switch`, `CopyField` and `SkipLink`.
 - `Header` starts with a skip link (`skip: false` leaves it out) and takes `notifications` for a bell in the bar.
 - New icons: `bell`, `info`, `gear`, `restart`.
+- `bridgewater.css` only adds `bw-` names, so an update never restyles an app's own classes such as `.toast` or `.panel`.
 - New color token `err` (`#ad3a17` light, `#ff7448` dark): a deeper orange, close to red, for `.err` and `.dot.err`.
 
 ## 2.0.1
