@@ -53,6 +53,10 @@ export interface HeaderProps extends PromptProps {
   site?: false;
   /** The apps launcher: the URL of the apps list (default https://social.bridgewater.digital/api/apps), or false for none. */
   apps?: string | false;
+  /** The bell in the bar, with its panel. */
+  notifications?: NotificationsProps;
+  /** The skip link's target id (default 'main', else the first main element), or false for none. */
+  skip?: string | false;
 }
 export interface ButtonProps {
   label?: string; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; size?: 'sm';
@@ -102,6 +106,90 @@ export interface AppTileProps { name?: string; icon?: string }
 export interface IconProps { name: string; size?: number; title?: string }
 export interface ThemeToggleProps { size?: 'sm' }
 export interface SkylineProps { title?: string }
+export interface ActionLink { label: string; href: string }
+export interface ActionButton { label: string; onClick?: (e: MouseEvent) => void; variant?: ButtonProps['variant'] }
+/** A node, a link ({ label, href }) or a quiet button ({ label, onClick }). */
+export type Action = ActionLink | ActionButton | HTMLElement;
+export interface BannerProps {
+  /** sig (news), attention, or err (something is down). Default sig. */
+  role?: 'sig' | 'attention' | 'err';
+  message: Children; action?: Action;
+  /** false: no close button, for a banner that stays while it is still true. */
+  dismiss?: boolean;
+  /** Remembers a dismissal in localStorage under this id, so the banner stays gone. */
+  id?: string; onDismiss?: () => void;
+}
+export interface NoticeProps { role?: 'ok' | 'err'; message: Children }
+export interface ToastOptions {
+  message: Children; role?: 'ok' | 'err'; action?: ActionButton;
+  /** ms before it leaves. Default 5000, or 0 (stays until dismissed) for err. */
+  timeout?: number; onClose?: () => void;
+}
+export interface NotificationItem {
+  text: Children; state?: 'ok' | 'warn' | 'err' | 'off'; time?: Date | string | number; unread?: boolean; href?: string;
+}
+export interface NotificationsProps {
+  items?: NotificationItem[]; title?: string;
+  /** Link to the full list, under the panel. */
+  href?: string; hrefLabel?: string;
+  /** What the panel says with no items. Default "Nothing new." */
+  empty?: string;
+  onMarkAllRead?: () => void; onOpen?: () => void;
+}
+export interface StateProps {
+  kind?: 'empty' | 'loading' | 'error';
+  /** Empty and error: the state, said plainly ("No backups yet"). */
+  title?: string;
+  /** Empty and error: what to do. Loading: the mono line (default "Loading"). */
+  message?: Children;
+  action?: ActionButton | ActionLink | HTMLElement; actions?: (ActionButton | ActionLink | HTMLElement)[];
+  /** Loading: how many placeholder rows. Default 3. */
+  rows?: number;
+}
+export interface TooltipProps { label: string }
+export interface MeterProps {
+  label: string; value: number; max?: number;
+  /** The value as people say it, shown before the percent: "1.7 / 4 TB". */
+  text?: string;
+  /** Fractions of max where it turns amber and err. Default 0.8 and 0.95. */
+  warn?: number; danger?: number;
+}
+export interface DataTableColumn<R = any> {
+  key: string; label: string;
+  /** Right-aligned mono numbers. */
+  num?: boolean; mono?: boolean; sortable?: boolean;
+  render?: (row: R) => Children; sortValue?: (row: R) => string | number;
+}
+export interface DataTableProps<R = any> {
+  columns: DataTableColumn<R>[]; rows: R[];
+  /** The field that identifies a row; with current, that row is tinted. */
+  rowKey?: string; current?: unknown;
+  sort?: { key: string; dir: 'asc' | 'desc' }; onSort?: (sort: { key: string; dir: 'asc' | 'desc' }) => void;
+}
+export type HistoryValue = 'full' | 'mid' | 'line' | 'none';
+export interface HistoryProps {
+  /** Oldest first. */
+  days: (HistoryValue | { value?: HistoryValue; hue?: 'green' | 'amber' | 'err' | 'ink' })[];
+  hue?: 'green' | 'amber' | 'err' | 'ink';
+  /** Read aloud in place of the squares: "nas, last 30 days: up 28, down 2". */
+  label: string;
+  start?: string; summary?: string; end?: string;
+}
+export interface TimeProps { date: Date | string | number; live?: boolean }
+export interface BadgeProps { label: string; role?: 'sig' | 'purple' | 'green' | 'amber' | 'err' }
+export interface AvatarProps { name?: string; src?: string; size?: 'sm' | 'lg'; title?: false }
+export interface AvatarsProps { people: { name: string; src?: string }[]; max?: number; size?: 'sm' | 'lg' }
+export interface TabItem { label: string; count?: number | string; panel?: Children | (() => Children) }
+export interface TabsProps { tabs: TabItem[]; selected?: number; label?: string; onChange?: (index: number, tab: TabItem) => void }
+export interface BreadcrumbsProps { items: { label: string; href?: string }[]; label?: string }
+export interface SwitchProps {
+  label: Children; checked?: boolean; name?: string; id?: string; disabled?: boolean;
+  /** The words beside the track. Default "on" and "off". */
+  on?: string; off?: string;
+  onChange?: (checked: boolean, e: Event) => void;
+}
+export interface CopyFieldProps { value: string; label?: string }
+export interface SkipLinkProps { target?: string; label?: string }
 export interface InitOptions { sig?: Sig; theme?: 'light' | 'dark' }
 
 export interface BridgewaterNamespace {
@@ -129,6 +217,29 @@ export interface BridgewaterNamespace {
   Icon(p: IconProps): SVGSVGElement;
   ThemeToggle(p?: ThemeToggleProps): HTMLElement;
   Skyline(p?: SkylineProps): SVGSVGElement;
+  Banner(p: BannerProps): HTMLElement;
+  Notice(p: NoticeProps): HTMLElement;
+  /** Shows a toast at the foot of the page. */
+  toast(o: ToastOptions | string): { el: HTMLElement; close(): void };
+  Notifications(p?: NotificationsProps): HTMLDetailsElement & { update(items: NotificationItem[]): void };
+  State(p?: StateProps): HTMLElement;
+  /** Wraps an icon-only button and names it. */
+  Tooltip(p: TooltipProps, target: HTMLElement): HTMLElement;
+  Meter(p: MeterProps): HTMLElement;
+  DataTable<R = any>(p: DataTableProps<R>): HTMLTableElement;
+  History(p: HistoryProps): HTMLElement;
+  /** A relative time that keeps itself current. */
+  Time(p: TimeProps): HTMLTimeElement;
+  /** "14 min ago", "in 12 h", "yesterday", or the date past a week. */
+  ago(date: Date | string | number, now?: Date | string | number): string;
+  Badge(p: BadgeProps): HTMLElement;
+  Avatar(p?: AvatarProps): HTMLElement;
+  Avatars(p: AvatarsProps): HTMLElement;
+  Tabs(p: TabsProps): HTMLElement & { select(index: number): void };
+  Breadcrumbs(p: BreadcrumbsProps): HTMLElement;
+  Switch(p: SwitchProps): HTMLLabelElement & { control: HTMLInputElement };
+  CopyField(p: CopyFieldProps): HTMLElement;
+  SkipLink(p?: SkipLinkProps): HTMLAnchorElement;
   theme: { get(): 'light' | 'dark'; set(t: 'light' | 'dark', persist?: boolean): void; toggle(): 'light' | 'dark' };
   /** Resolves the current user: signed-in → name, signed-out → 'you', no sign-in → 'nobody'. */
   whoami(p?: AuthOptions): Promise<WhoamiResult>;

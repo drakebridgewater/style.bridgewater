@@ -1,0 +1,9 @@
+<!-- @dsCard group="Data" height=110 subtitle="A short mono label" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+[['new','sig'],['beta','purple'],['v2.1.0'],['public','green'],['deprecated','amber'],['broken','err']].forEach(function(b){cell(B.Badge({label:b[0],role:b[1]}));});
+})();
+</script>

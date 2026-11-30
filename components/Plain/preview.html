@@ -1,0 +1,47 @@
+<!-- @dsCard group="Plain classes" height=900 subtitle="Unprefixed classes for hand-written pages" -->
+<div style="padding:24px;display:grid;gap:32px;max-width:720px">
+  <div class="stack">
+    <div class="title">Home server</div>
+    <p class="lede">Twelve services on one box under the stairs. Everything here is private unless it says public.</p>
+    <p class="mono"><span class="public">public</span> <span class="private">private</span> <span class="num">128</span> <span class="warn">attention</span> <span class="err">down</span></p>
+  </div>
+
+  <dl class="kv">
+    <dt>Host</dt><dd class="mono">nas.bridgewater.digital</dd>
+    <dt>State</dt><dd><span class="dot ok"></span><span class="mono public">up</span></dd>
+    <dt>Certificate</dt><dd><span class="dot warn"></span><span class="mono warn">attention</span></dd>
+    <dt>Backup</dt><dd><span class="dot err"></span><span class="mono err">down</span> <span class="muted">Last ran 2 days ago.</span></dd>
+  </dl>
+
+  <div class="keyrow">
+    <span class="step"><i class="sq full h-green"></i>Watered</span>
+    <span class="step"><i class="sq mid h-green"></i>Partly</span>
+    <span class="step"><i class="sq line h-green"></i>Not yet</span>
+    <span class="step"><i class="sq full h-amber"></i>Overdue</span>
+    <span class="step"><i class="sq line h-amber"></i>Due today</span>
+  </div>
+
+  <div class="panel"><h3>Backups are on</h3><p class="soft">Every night at 02:00 to <span class="mono">nas:/backup</span>.</p></div>
+  <div class="panel alert"><h3>Certificate expires in <span class="num">6</span> days</h3><p class="soft">Renewal failed twice. Check the DNS token.</p></div>
+
+  <ol class="steps">
+    <li>Open the router's DNS page.</li>
+    <li>Make a new token with <span class="mono">zone:edit</span>.</li>
+    <li>Paste it below and save.</li>
+  </ol>
+
+  <form class="stack" onsubmit="return false" style="max-width:420px">
+    <div class="field"><label for="pl-token">DNS token</label><input id="pl-token" class="mono" value="cf_9e1d...b2"><span class="hint">Stored on the router only.</span></div>
+    <div class="actions"><button class="btn quiet" type="button">Cancel</button><button class="btn">Save token</button></div>
+  </form>
+
+  <div class="stack" style="gap:12px">
+    <div class="seg" role="group" aria-label="Range"><button type="button">day</button><button type="button" aria-pressed="true">week</button><button type="button">month</button><button type="button">year</button></div>
+    <div style="display:flex;gap:12px;align-items:center"><button class="bk" type="button">edit</button><button class="bk" type="button">restart</button><button class="theme-toggle" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5 A8 8 0 1 1 9.5 4 A6.5 6.5 0 0 0 20 14.5 Z"/></svg></button></div>
+  </div>
+
+  <div>
+    <p class="soft" style="max-width:60ch">A paragraph with a footnote.<sup class="ref"><a href="#pl-n1">1</a></sup></p>
+    <div class="notes"><ol><li id="pl-n1">The note, set small under a hairline.</li></ol></div>
+  </div>
+</div>

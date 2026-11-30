@@ -1,0 +1,9 @@
+<!-- @dsCard group="Data" height=220 subtitle="How full: disk, quota, battery" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+[['media',42,'1.7 / 4 TB'],['backup',84,'3.4 / 4 TB'],['system',97,'232 / 240 GB']].forEach(function(m){cell(B.Meter({label:m[0],value:m[1],text:m[2]})).style.width='360px';});
+})();
+</script>

@@ -23,9 +23,10 @@ Each hue is a role, the same on every site. A color that carries no meaning is `
 | `purple` | Counts and section numbers |
 | `amber-text` | Needs attention (words and dots) |
 | `orange` | Down, failed: what the system did |
+| `err` | Down, failed, louder: the deeper orange of `.err` and `.dot.err` |
 | `red` | Destructive and wrong: Delete, an invalid field; what you did or must fix. Never a signature |
-| `pink-text` | jordan signature: text, links, prompt path, primary button fill |
-| `pink` | jordan signature fill and mark: strip, dot (3.8:1, not for light-theme text) |
+| `pink-text` | pink signature: text, links, prompt path, primary button fill |
+| `pink` | pink signature fill and mark: strip, dot (3.8:1, not for light-theme text) |
 | `amber` | audible signature: strip and button fill, with `on-bright` text |
 | `line` | Hairlines, decorative |
 
@@ -54,9 +55,10 @@ Each hue is a role, the same on every site. A color that carries no meaning is `
 | `purple` | `#5b4be0` | `#a99cff` | Role: counts and section numbers, set in mono. Text-safe on page and every tint (5.8:1 light, 7.5:1 dark). |
 | `amber-text` | `#916600` | `#f2b53a` | Role: needs attention. The text-safe amber (5.0:1 on page, 4.6:1 on panel, light; 9.6:1 dark). Use it for words and dots; amber below is for fills. |
 | `orange` | `#b64914` | `#ff8d57` | Role: down, failed. Text-safe on page and every tint (5.2:1 light, 7.7:1 dark). |
+| `err` | `#ad3a17` | `#ff7448` | Role: down and failed, as the words and dots of the plain classes (.err, .dot.err). A deeper orange, close to red but still on the orange side, so a failure reads louder than orange without taking red's meaning (destructive, what you did). Text-safe on page and every tint (6.0:1 on page, 5.5:1 worst tint, light; 6.6:1 on page, 5.0:1 worst tint, dark). |
 | `red` | `#c0282d` | `#ff6b6b` | Role: destructive and wrong. The Delete button, an invalid field, a message that something cannot be undone. It is what you did or must fix; orange stays for what the system did (down, failed). Text-safe on page and every tint (5.7:1 on page, 5.3:1 on panel, 5.2:1 on its tint, light; 6.4:1 dark). Never a signature. |
-| `pink` | `#e0457b` | `#ff7fa9` | Signature of jordan sites, as a fill and mark: strip, wordmark dot, panel rule. 3.8:1 on the light page, so never light-theme text; use pink-text for words. In dark it passes as text too (7.5:1). |
-| `pink-text` | `#c4285f` | `#ff7fa9` | Role: jordan signature, the text-safe pink. 5.3:1 on page and 4.95:1 on panel and pink-tint (light); the same as pink in dark (7.5:1). Used for the prompt path, links and the primary button fill on pink sites, with on-fill text (5.5:1 light). |
+| `pink` | `#e0457b` | `#ff7fa9` | Signature of pink sites, as a fill and mark: strip, wordmark dot, panel rule. 3.8:1 on the light page, so never light-theme text; use pink-text for words. In dark it passes as text too (7.5:1). |
+| `pink-text` | `#c4285f` | `#ff7fa9` | Role: pink signature, the text-safe pink. 5.3:1 on page and 4.95:1 on panel and pink-tint (light); the same as pink in dark (7.5:1). Used for the prompt path, links and the primary button fill on pink sites, with on-fill text (5.5:1 light). |
 | `amber` | `#d99a00` | `#f2b53a` | Fill only, for amber-signature sites: strip and primary button, always under ink text (6.3:1 light). 2.4:1 on the light page by design, so it is never text or a thin line; amber words and dots use amber-text (5.0:1). |
 | `teal-bright` | `#0087a0` | `#4fd3ea` | Fill and mark only: the strip end, wordmark dot, logo summit. 4.1:1 on the light page, which clears the 3:1 mark rule but is not a text color; text uses teal (5.3:1). |
 | `green-bright` | `#00a36c` | `#52e0a8` | Fill and mark only: strip end and wordmark dot on green sites. 3.2:1 on the light page, which clears the 3:1 mark rule but is not a text color; text uses green. |
@@ -85,7 +87,7 @@ Signatures, set with `data-sig` on `html` or `Bridgewater.init({ sig })`:
 | `purple` | `purple` | `purple` | `purple` | `purple-tint` | `on-fill` | Purple sites. Purple has no bright strength, so its mark is purple itself. |
 | `amber` | `amber-text` | `amber` | `amber` | `amber-tint` | `on-bright` | audible. Amber fills carry on-bright text; amber words use amber-text. |
 | `orange` | `orange` | `orange` | `orange-bright` | `orange-tint` | `on-fill` | Orange sites. |
-| `pink` | `pink-text` | `pink-text` | `pink` | `pink-tint` | `on-fill` | jordan sites. Words and the button use pink-text; the strip and dot stay pink. |
+| `pink` | `pink-text` | `pink-text` | `pink` | `pink-tint` | `on-fill` | Pink sites. Words and the button use pink-text; the strip and dot stay pink. |
 
 Illustration shades, for the static files in `assets/` only (not CSS variables):
 
@@ -117,7 +119,7 @@ Illustration shades, for the static files in `assets/` only (not CSS variables):
 - The apps button opens the apps launcher, the same in every app, listing the signed-in person's apps from the family hub (`/api/apps`).
 - The row under the rule holds only the prompt line.
 - The prompt line (`Prompt`) says who you are, which app you are in and where: `user@app:~/place`. Only the user is set by the site; the rest is read off the URL so every site writes it the same way. Use the real signed-in user for `user`, or pass `auth` and let `Whoami` resolve it: `drake` signed in, `you` signed out, `nobody` on a site without sign-in. The user links home to the family hub (`social.bridgewater.digital`). The same subdomain is drawn above the wordmark in the bar (`social.` over `bridgewater.digital`), its trace joining the wordmark's, and links to the top of the app; the wordmark links to the hub. After the `@` is the subdomain (`plants.bridgewater.digital` → `plants`, the root → `www`), linking to the app's top. After the colon is the URL path from `~`, in the signature color, each segment a link except the last; an app may relabel a segment (`labels: { '/rooms/3f9a': 'monstera' }`) but never add, drop or re-link one.
-- Every site has one signature hue, set once with `Bridgewater.init({ sig: 'teal' })` or `<html data-sig="teal">`. It colors the strip, the wordmark dot, the prompt path, panels and the primary button. This site, the root `bridgewater.digital`, is `teal`; jordan sites are `pink`; audible is `amber`.
+- Every site has one signature hue, set once with `Bridgewater.init({ sig: 'teal' })` or `<html data-sig="teal">`. It colors the strip, the wordmark dot, the prompt path, panels and the primary button. This site, the root `bridgewater.digital`, is `teal`; audible is `amber`.
 
 ## Dark theme
 
@@ -128,9 +130,31 @@ Dark (`data-theme="dark"`) is its own theme: deep teal-black ground, brighter ro
 - The mark is Mt. Hood drawn as a single line, its summit a pad, with a Y of circuit trace running down the face to two vias. Use `Mark` or `assets/Logos`. Use the full mark at 24px and above; below that use the favicon form (`assets/Favicons/favicon.svg`: ridge and summit dot only).
 - The logotype is monoline geometric lowercase. The dot between the words is a solder point, a solid dot in a pad, with a trace to the open dot of each `i` and, beside the mark, to the solid summit. In code use `Wordmark` so the traces follow the site's signature. Static files in `assets/Logos` are teal (light) or bright teal (dark); pick the `-dark` file on dark grounds. Leave clear space equal to the width of the solder point on every side.
 - Favicons: `favicon.svg` plus `favicon-green|purple|amber|orange|pink.svg` for other sites, PNG sizes for fallbacks, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `og-image.png`, `site.webmanifest.json`. A non-teal site copies `assets/Favicons/<hue>/`: the same favicon, PNGs and social image in its signature.
-- Icons are 24px, 1.75 stroke, round caps and joins, outline only (`Icon`). Static SVGs in `assets/Icons` are single-ink, light `ink`; in code `Icon` follows `currentColor`. Themes in the set: outdoors (`hood`, `mountain`, `tree`, `tent`, `compass`, `trail`, `water`, `bridge`), family (`home`, `family`), electronics (`chip`, `circuit`, `server`, `plug`, `wifi`, `terminal`, `bolt`) and interface.
+- Icons are 24px, 1.75 stroke, round caps and joins, outline only (`Icon`). Static SVGs in `assets/Icons` are single-ink, light `ink`; in code `Icon` follows `currentColor`. Themes in the set: outdoors (`hood`, `mountain`, `tree`, `tent`, `compass`, `trail`, `water`, `bridge`), family (`home`, `family`), electronics (`chip`, `circuit`, `server`, `plug`, `wifi`, `terminal`, `bolt`) and interface (including `bell`, `info`, `gear`, `restart`).
 - Real app icons stay untinted. An app without one gets a letter tile (`AppTile`) in `sig-fill`.
 - The skyline (`Skyline`, `assets/Illustration/hood-skyline*.svg`) and `circuit-tile*.svg` are the only decoration: use the skyline once per site at the foot of a home or landing page, the tile as a faint background at most.
+
+## Feedback, data and controls
+
+Sixteen more pieces, each a `Bridgewater.*` component and a plain class of the same name (`Meter` draws `.bw-meter`; a hand-written page uses `.meter`). Variants are data attributes on both: `data-role`, `data-level`, `data-size`. Each folder in `components/` has the rules.
+
+- Messages: `Banner` (one site-wide message under the header rule), `Notice` and `toast()` (what happened after an action; errors stay until dismissed), `Notifications` (the bell in the header, with a purple unread count), `State` (empty, loading and error; no spinners), `Tooltip` (names an icon-only button, never holds anything you need).
+- Data: `Meter` (ink fill, amber-text past warn, err past danger, the percent always shown), `DataTable` (sortable, mono numbers on the right), `History` (a strip of squares with a spoken summary), `Time` (a relative time that keeps itself current), `Badge` (mono on a tint, square corners), `Avatar` and `Avatars` (round, neutral).
+- Controls: `Tabs` (views of one thing; `.seg` stays for ranges and filters), `Breadcrumbs` (inside the content; the prompt line is the site breadcrumb), `Switch` (square track, the word beside it), `CopyField`, `SkipLink` (the `Header` adds it).
+
+## Plain classes
+
+For pages written by hand that load `bridgewater.css` without `bundle.js`: short, unprefixed classes on the same tokens. `components/Plain` lists each one and which `bw-` piece it matches.
+
+- Data: `.kv` key/value rows, `.dot.ok|warn|err` status dots, `.keyrow` of `.step`s with `.sq.full|line|mid` and `.h-green|amber` (a key for what a site's steps measure), `.steps` numbered lists.
+- Surfaces: `.panel` and `.panel.alert` (amber) tinted panels, one per view.
+- Controls: `.field` form fields, `.btn` and `.btn.quiet` buttons, `.actions` button rows, `.seg` mono toggle groups (the current button is bracketed: `.on` or `aria-pressed="true"`), and `.bk` to bracket any other control.
+- Notes: `.notes` footnotes.
+- `.theme-toggle`, the light/dark switch, with `theme.js` (load it in `<head>`; it shares the saved choice with `bundle.js`).
+- Role colors: `.public`, `.private`, `.num`, `.warn`, `.err`.
+- Type helpers: `.title`, `.lede`, `.soft`, `.muted`, `.mono`, `.stack`.
+
+The names are generic, so an app with its own stylesheet uses the `bw-` pieces instead.
 
 ## Using it in another app
 
@@ -198,4 +222,4 @@ That runs the build, commits the generated files with the new version and tags i
 
 ## Never
 
-Cream or beige grounds. Serif type (except the name on jordan.bayl.es). Bordered white cards as the default container. Drop shadows. Gradients other than the signature strip. Pill buttons. Uppercase letter-spaced labels. Emoji. Color used only to decorate. Faded text for disabled states. Inter, Roboto, Arial, Geist.
+Cream or beige grounds. Serif type. Bordered white cards as the default container. Drop shadows. Gradients other than the signature strip. Pill buttons. Uppercase letter-spaced labels. Emoji. Color used only to decorate. Faded text for disabled states. Inter, Roboto, Arial, Geist.

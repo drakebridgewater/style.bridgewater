@@ -1,0 +1,10 @@
+<!-- @dsCard group="Data" height=140 subtitle="A strip of squares over time" -->
+<div id="root" style="padding:24px;display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start"></div>
+<script>
+(function(){
+var B=window.Bridgewater,r=document.getElementById('root');
+function cell(node){var c=document.createElement('div');c.style.cssText='display:flex;min-width:0';c.appendChild(node);r.appendChild(c);return c;}
+var d=[];for(var i=0;i<30;i++)d.push(i===13?{value:'mid',hue:'amber'}:i===24?{hue:'err'}:'full');
+cell(B.History({days:d,label:'nas, last 30 days: up 28, partly 1, down 1',start:'30 days ago',summary:'28 of 30 up',end:'today'})).style.width='360px';
+})();
+</script>

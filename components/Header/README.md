@@ -12,6 +12,8 @@ Provide `user` or `auth`, `userHref`, `labels` and `url` (as for `Prompt`; the p
 - Below 900px the bar is wordmark, `Menu` and theme toggle. The links, `Find an app` and the account links fold into that one dropdown, the account under a hairline.
 - Every dropdown closes on a click outside it or on Escape, and opening one closes the others. `Header` and `Bridgewater.init()` wire this for any `details` inside `.bw-header`; a server-rendered header needs the same few lines of script.
 - Keep the menu to a handful of top-level destinations; the prompt line is the breadcrumb, not the menu.
+- With `notifications`, a bell sits before the theme toggle, with a purple unread count and a panel that closes like the other dropdowns (see `Notifications`). It stays in the bar on phones.
+- The header starts with a skip link, hidden until Tab focuses it, that jumps to the element with id `main` or else the first `main`. Pass `skip: 'some-id'` to aim it, or `skip: false` to leave it out.
 
 ## The apps list
 
