@@ -1,0 +1,37 @@
+---
+/** A button, or a link styled as one when given href (the bundle's Button). The label is the slot or `label`. */
+import Icon from "./Icon.astro";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"button">, "type"> {
+	label?: string;
+	variant?: "primary" | "secondary" | "quiet" | "danger";
+	size?: "sm";
+	icon?: string;
+	iconOnly?: boolean;
+	ariaLabel?: string;
+	href?: string;
+	disabled?: boolean;
+	type?: "button" | "submit" | "reset";
+	pressed?: boolean;
+}
+const { label, variant = "secondary", size, icon, iconOnly, ariaLabel, href, disabled, type = "button", pressed, class: extra, ...rest } = Astro.props;
+const className = ["bw-btn", `bw-btn--${variant}`, size === "sm" && "bw-btn--sm", iconOnly && "bw-btn--icon", extra];
+const pressedAttr = pressed === undefined ? undefined : pressed ? ("true" as const) : ("false" as const);
+---
+
+{
+	href ? (
+		<a class:list={className} href={disabled ? undefined : href} aria-disabled={disabled ? "true" : undefined} tabindex={disabled ? -1 : undefined} aria-label={ariaLabel} aria-pressed={pressedAttr} {...(rest as any)}>
+			{icon && <Icon name={icon as any} />}
+			{label}
+			<slot />
+		</a>
+	) : (
+		<button class:list={className} type={type} disabled={disabled} aria-label={ariaLabel} aria-pressed={pressedAttr} {...rest}>
+			{icon && <Icon name={icon as any} />}
+			{label}
+			<slot />
+		</button>
+	)
+}

@@ -1,0 +1,24 @@
+---
+/** An app's icon in a square tile: its own image untinted, an emoji an admin picked, or its first letter in the signature fill. */
+interface Props {
+	name: string;
+	icon?: string | null;
+	glyph?: string | null;
+	/** Tile size in px. Default: the --tile token. */
+	size?: number;
+}
+const { name, icon, glyph, size } = Astro.props;
+const style = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * (glyph ? 0.7 : 0.45))}px` : undefined;
+---
+
+{
+	icon ? (
+		<span class="bw-tile bw-tile--icon" style={style} aria-hidden="true">
+			<img src={icon} alt="" width={size ?? 40} height={size ?? 40} loading="lazy" decoding="async" />
+		</span>
+	) : glyph ? (
+		<span class="bw-tile bw-tile--icon bw-tile--glyph" style={style} aria-hidden="true">{glyph}</span>
+	) : (
+		<span class="bw-tile" style={style} aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "?"}</span>
+	)
+}

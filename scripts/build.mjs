@@ -4,6 +4,7 @@
 //   node scripts/build.mjs --check          exit 1 if any output is out of date (CI)
 //   node scripts/build.mjs --pngs-rendered  record that the PNGs were re-rendered with today's colors
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { PNGS, HUE_PNGS } from './pngs.mjs';
@@ -298,6 +299,17 @@ function stalePngs() {
   return moved;
 }
 
+
+// The shape data the Astro components draw from: the mark, logotype, icons and skyline that
+// bundle.js carries as `var D`, plus the site-name glyphs (`var GLYPHS`, a JS literal).
+function shapesJson() {
+  const js = read('components/bundle.js');
+  const d = /^\s*var D = (\{.*\});$/m.exec(js)?.[1];
+  const glyphs = /^\s*var GLYPHS = (\{[\s\S]*?\n\s*\});$/m.exec(js)?.[1];
+  if (!d || !glyphs) throw new Error('Could not find var D or var GLYPHS in components/bundle.js');
+  return `${JSON.stringify({ ...JSON.parse(d), glyphs: runInNewContext(`(${glyphs})`) })}\n`;
+}
+
 validate();
 const css = tokensCss();
 const outputs = {
@@ -306,6 +318,7 @@ const outputs = {
   'tokens.d.mts': tokensDts(),
   'components/bridgewater.css': `${css}\n${read('components/bundle.css')}`,
   'README.md': readmeTable(read('README.md')),
+  'astro/shapes.json': shapesJson(),
   ...assets(),
 };
 

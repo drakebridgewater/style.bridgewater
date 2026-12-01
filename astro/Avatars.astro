@@ -1,0 +1,18 @@
+---
+/** A few people, stacked; the rest fold into +N (the bundle's Avatars). */
+import Avatar from "./Avatar.astro";
+
+interface Props {
+	people: { name: string; src?: string }[];
+	max?: number;
+	size?: "sm" | "lg";
+}
+const { people, max = 4, size } = Astro.props;
+const shown = people.length > max ? people.slice(0, max - 1) : people;
+const more = people.length - shown.length;
+---
+
+<span class="bw-avatar-stack" role="group" aria-label={people.map((x) => x.name).join(", ")}>
+	{shown.map((x) => <Avatar name={x.name} src={x.src} size={size} />)}
+	{more > 0 && <span class="bw-avatar" data-size={size} data-more="" aria-hidden="true">+{more}</span>}
+</span>

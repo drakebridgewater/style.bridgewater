@@ -1,0 +1,10 @@
+---
+/** A short mono label on a tint, square corners (the bundle's Badge). Not for state that changes. */
+interface Props {
+	label: string;
+	role?: "sig" | "purple" | "green" | "amber" | "err";
+}
+const { label, role } = Astro.props;
+---
+
+<span class="bw-badge" data-role={role}>{label}</span>

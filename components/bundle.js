@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Bridgewater","components":[{"name":"Mark"},{"name":"Wordmark"},{"name":"Strip"},{"name":"Prompt"},{"name":"Whoami"},{"name":"Header"},{"name":"Button"},{"name":"Status"},{"name":"Count"},{"name":"Field"},{"name":"Panel"},{"name":"Dialog"},{"name":"Rows"},{"name":"AppTile"},{"name":"Icon"},{"name":"ThemeToggle"},{"name":"Skyline"},{"name":"Banner"},{"name":"Notice"},{"name":"Notifications"},{"name":"State"},{"name":"Tooltip"},{"name":"Meter"},{"name":"DataTable"},{"name":"History"},{"name":"Time"},{"name":"Badge"},{"name":"Avatar"},{"name":"Avatars"},{"name":"Tabs"},{"name":"Breadcrumbs"},{"name":"Switch"},{"name":"CopyField"},{"name":"SkipLink"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Bridgewater","components":[{"name":"Mark"},{"name":"Wordmark"},{"name":"Strip"},{"name":"Prompt"},{"name":"Whoami"},{"name":"Header"},{"name":"Button"},{"name":"Status"},{"name":"Count"},{"name":"Field"},{"name":"Panel"},{"name":"Dialog"},{"name":"Rows"},{"name":"AppTile"},{"name":"Icon"},{"name":"ThemeToggle"},{"name":"Skyline"},{"name":"Banner"},{"name":"Notice"},{"name":"Notifications"},{"name":"State"},{"name":"Tooltip"},{"name":"Meter"},{"name":"Progress"},{"name":"DataTable"},{"name":"History"},{"name":"Time"},{"name":"Badge"},{"name":"Avatar"},{"name":"Avatars"},{"name":"Tabs"},{"name":"Breadcrumbs"},{"name":"Switch"},{"name":"CopyField"},{"name":"SkipLink"}]} */
 (function (root) {
   "use strict";
   var doc = root.document;
@@ -904,14 +904,50 @@
     var max = p.max || 100, v = Math.max(0, Math.min(p.value || 0, max)), f = v / max;
     var pct = Math.round(f * 100) + "%";
     var level = f >= (p.danger !== undefined ? p.danger : 0.95) ? "err" : f >= (p.warn !== undefined ? p.warn : 0.8) ? "warn" : null;
+    var hasMark = typeof p.mark === "number";
+    var m = hasMark ? Math.max(0, Math.min(p.mark, max)) / max : 0;
+    var bar = h("span", { "class": "bw-meter__bar" }, h("span", { "class": "bw-meter__fill", style: "width:" + (f * 100) + "%" }));
+    if (hasMark) bar.appendChild(h("i", { "class": "bw-meter__mark", style: "left:" + (m * 100) + "%" }));
+    var key = hasMark && (p.markLabel || p.note) ? h("span", { "class": "bw-meter__key" }, [
+      p.markLabel ? h("span", { "class": "bw-meter__key-mark" }, p.markLabel) : null,
+      p.note ? h("span", { "class": "bw-meter__note", "data-over": v > p.mark ? true : null }, p.note) : null
+    ]) : null;
     return h("div", {
       "class": "bw-meter", "data-level": level, role: "meter", "aria-label": p.label,
-      "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": v, "aria-valuetext": (p.text ? p.text + ", " : "") + pct
+      "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": v,
+      "aria-valuetext": (p.text ? p.text + ", " : "") + pct + (hasMark && p.markLabel ? ", " + p.markLabel : "") + (hasMark && p.note ? ", " + p.note : "")
     }, [
       h("span", { "class": "bw-meter__label" }, p.label),
       h("span", { "class": "bw-meter__value" }, [p.text ? p.text + "  " : null, h("b", null, pct)]),
-      h("span", { "class": "bw-meter__bar" }, h("span", { "class": "bw-meter__fill", style: "width:" + (f * 100) + "%" }))
+      bar,
+      key
     ]);
+  }
+
+  /* ---------- Progress: work under way ---------- */
+  function Progress(p) {
+    p = p || {};
+    var fill = h("span", { "class": "bw-progress__fill" });
+    var value = h("span", { "class": "bw-progress__value" });
+    var el = h("div", { "class": "bw-progress", role: "progressbar", "aria-label": p.label, "aria-valuemin": 0 }, [
+      h("span", { "class": "bw-progress__label" }, p.label),
+      value,
+      h("span", { "class": "bw-progress__bar" }, fill)
+    ]);
+    /* No value: indeterminate. failed: true turns it err and says where it stopped. */
+    function set(o) {
+      var max = o.max || p.max || 100, has = typeof o.value === "number";
+      var v = has ? Math.max(0, Math.min(o.value, max)) : null, pct = has ? Math.round(v / max * 100) + "%" : "";
+      var state = o.failed ? "err" : has ? null : "indeterminate";
+      if (state) el.setAttribute("data-state", state); else el.removeAttribute("data-state");
+      if (has) { el.setAttribute("aria-valuemax", max); el.setAttribute("aria-valuenow", v); fill.style.width = (v / max * 100) + "%"; }
+      else { el.removeAttribute("aria-valuemax"); el.removeAttribute("aria-valuenow"); fill.style.width = ""; }
+      value.textContent = o.failed ? (o.text || (has ? "failed at " + pct : "failed")) : has ? (o.text ? o.text + "  " : "") + pct : (o.text || "");
+      el.setAttribute("aria-valuetext", value.textContent || p.label || "");
+    }
+    set(p);
+    el.update = function (o) { set(Object.assign({}, p, o)); };
+    return el;
   }
 
   /* ---------- DataTable: columns of facts, sortable ---------- */
@@ -1124,7 +1160,7 @@
     Button: Button, Status: Status, Count: Count, Field: Field, Panel: Panel, Dialog: Dialog, Rows: Rows,
     AppTile: AppTile, Icon: Icon, ThemeToggle: ThemeToggle, Skyline: Skyline,
     Banner: Banner, Notice: Notice, toast: toast, Notifications: Notifications, State: State, Tooltip: Tooltip,
-    Meter: Meter, DataTable: DataTable, History: History, Time: Time, ago: ago, Badge: Badge, Avatar: Avatar, Avatars: Avatars,
+    Meter: Meter, Progress: Progress, DataTable: DataTable, History: History, Time: Time, ago: ago, Badge: Badge, Avatar: Avatar, Avatars: Avatars,
     Tabs: Tabs, Breadcrumbs: Breadcrumbs, Switch: Switch, CopyField: CopyField, SkipLink: SkipLink,
     openApps: function (source) { Launcher(source || APPS).open(); },
     confirm: confirmDialog, theme: theme, whoami: whoami, init: init, mount: mount

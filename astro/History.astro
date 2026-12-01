@@ -1,0 +1,30 @@
+---
+/** A strip of squares, oldest first (the bundle's History). `label` is read in place of the squares. */
+type V = "full" | "mid" | "line" | "none";
+type Hue = "green" | "amber" | "err" | "ink";
+interface Props {
+	days: (V | { value?: V; hue?: Hue })[];
+	hue?: Hue;
+	label: string;
+	start?: string;
+	summary?: string;
+	end?: string;
+}
+const { days, hue, label, start, summary, end } = Astro.props;
+const list = days.map((d) => (typeof d === "string" ? { value: d } : d));
+---
+
+<div class="bw-history" role="img" aria-label={label}>
+	<div class="bw-history__squares" aria-hidden="true">
+		{list.map((d) => <i class="bw-history__sq" data-value={d.value && d.value !== "full" ? d.value : undefined} data-hue={d.hue ?? hue} />)}
+	</div>
+	{
+		(start || summary || end) && (
+			<div class="bw-history__meta" aria-hidden="true">
+				<span>{start ?? ""}</span>
+				<span>{summary ?? ""}</span>
+				<span>{end ?? ""}</span>
+			</div>
+		)
+	}
+</div>

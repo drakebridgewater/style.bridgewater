@@ -1,0 +1,44 @@
+---
+/**
+ * How full something is (the bundle's Meter): ink fill, amber-text past warn, err past danger, the
+ * percent always shown. With `mark`, an ink tick at a target, named in the key under the bar.
+ */
+interface Props {
+	label: string;
+	value: number;
+	max?: number;
+	/** The value as people say it, shown before the percent: "1.7 / 4 TB". */
+	text?: string;
+	/** Fractions of max where it turns amber and err. Default 0.8 and 0.95. */
+	warn?: number;
+	danger?: number;
+	/** A target on the bar, in the same units as value. */
+	mark?: number;
+	/** What the mark is: "12 d planned". */
+	markLabel?: string;
+	/** A note in the key, amber when value is past the mark: "2 d over plan". */
+	note?: string;
+}
+const { label, value, max = 100, text, warn = 0.8, danger = 0.95, mark, markLabel, note } = Astro.props;
+const v = Math.max(0, Math.min(value, max));
+const f = v / max;
+const pct = `${Math.round(f * 100)}%`;
+const level = f >= danger ? "err" : f >= warn ? "warn" : undefined;
+const hasMark = typeof mark === "number";
+const m = hasMark ? Math.max(0, Math.min(mark, max)) / max : 0;
+const valuetext = (text ? `${text}, ` : "") + pct + (hasMark && markLabel ? `, ${markLabel}` : "") + (hasMark && note ? `, ${note}` : "");
+---
+
+<div class="bw-meter" data-level={level} role="meter" aria-label={label} aria-valuemin="0" aria-valuemax={max} aria-valuenow={v} aria-valuetext={valuetext}>
+	<span class="bw-meter__label">{label}</span>
+	<span class="bw-meter__value">{text && `${text}  `}<b>{pct}</b></span>
+	<span class="bw-meter__bar"><span class="bw-meter__fill" style={`width:${f * 100}%`}></span>{hasMark && <i class="bw-meter__mark" style={`left:${m * 100}%`} />}</span>
+	{
+		hasMark && (markLabel || note) && (
+			<span class="bw-meter__key">
+				{markLabel && <span class="bw-meter__key-mark">{markLabel}</span>}
+				{note && <span class="bw-meter__note" data-over={hasMark && v > (mark ?? 0) ? "" : undefined}>{note}</span>}
+			</span>
+		)
+	}
+</div>

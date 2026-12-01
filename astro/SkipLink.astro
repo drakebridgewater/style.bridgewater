@@ -1,0 +1,25 @@
+---
+/** The first thing on the page: hidden until Tab focuses it, then it jumps past the header. Header adds it. */
+interface Props {
+	/** The id to jump to. Default "main"; without that id, the first <main>. */
+	target?: string;
+	label?: string;
+}
+const { target = "main", label = "Skip to content" } = Astro.props;
+---
+
+<a class="bw-skip" href={`#${target}`} data-bw-skip={target}>{label}</a>
+
+<script>
+	for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-bw-skip]")) {
+		a.addEventListener("click", (e) => {
+			const id = a.dataset.bwSkip!;
+			const t = document.getElementById(id) ?? document.querySelector("main");
+			if (!t) return;
+			e.preventDefault();
+			if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+			t.focus();
+			t.scrollIntoView();
+		});
+	}
+</script>

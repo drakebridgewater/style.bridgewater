@@ -9,7 +9,7 @@ const Bridgewater = globalThis.Bridgewater;
 export default Bridgewater;
 export const {
   version, icons, Mark, Wordmark, Strip, Prompt, Whoami, Header, Button, Status, Count, Field, Panel, Dialog,
-  Rows, AppTile, Icon, ThemeToggle, Skyline, Banner, Notice, toast, Notifications, State, Tooltip, Meter, DataTable,
+  Rows, AppTile, Icon, ThemeToggle, Skyline, Banner, Notice, toast, Notifications, State, Tooltip, Meter, Progress, DataTable,
   History, Time, ago, Badge, Avatar, Avatars, Tabs, Breadcrumbs, Switch, CopyField, SkipLink,
   openApps, confirm, theme, whoami, init, mount
 } = Bridgewater;

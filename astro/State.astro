@@ -1,0 +1,44 @@
+---
+/**
+ * What a list or panel says when it is empty, loading, or failed (the bundle's State). No spinners.
+ * Actions go in the "actions" slot (Buttons).
+ */
+interface Props {
+	kind?: "empty" | "loading" | "error";
+	/** Empty and error: the state, said plainly. */
+	title?: string;
+	/** Empty and error: what to do. Loading: the mono line (default "Loading"). */
+	message?: string;
+	/** Loading: placeholder rows. Default 3. */
+	rows?: number;
+}
+const { kind = "empty", title, message, rows = 3 } = Astro.props;
+const hasActions = Astro.slots.has("actions");
+---
+
+{
+	kind === "loading" ? (
+		<div class="bw-state-loading">
+			<p class="bw-waiting" role="status">{message ?? "Loading"}</p>
+			<ul class="bw-skeleton" aria-hidden="true">
+				{Array.from({ length: rows }, () => (
+					<li>
+						<i />
+						<i />
+						<i />
+					</li>
+				))}
+			</ul>
+		</div>
+	) : (
+		<div class="bw-state" data-role={kind === "error" ? "err" : undefined} role={kind === "error" ? "alert" : undefined}>
+			<p class="bw-state__title">{title}</p>
+			{message && <p class="bw-state__text">{message}</p>}
+			{hasActions && (
+				<div class="bw-state__actions">
+					<slot name="actions" />
+				</div>
+			)}
+		</div>
+	)
+}

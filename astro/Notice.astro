@@ -1,0 +1,14 @@
+---
+/** What happened, next to the control that did it (the bundle's Notice). The message is the slot. */
+import Icon from "./Icon.astro";
+
+interface Props {
+	role?: "ok" | "err";
+}
+const err = Astro.props.role === "err";
+---
+
+<span class="bw-notice" data-role={err ? "err" : undefined} role={err ? "alert" : "status"}>
+	<Icon name={err ? "alert" : "check"} size={16} />
+	<span><slot /></span>
+</span>

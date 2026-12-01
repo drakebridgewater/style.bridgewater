@@ -1,0 +1,47 @@
+---
+/** A value to paste elsewhere, with Copy (the bundle's CopyField). */
+interface Props {
+	value: string;
+	/** What it is, for the button's accessible name: "Copy hostname". */
+	label?: string;
+}
+const { value, label } = Astro.props;
+---
+
+<div class="bw-copy" data-bw-copy>
+	<code class="bw-copy__value" title={value}>{value}</code>
+	<button type="button" class="bw-copy__button" aria-label={label ? `Copy ${label}` : undefined}>Copy</button>
+</div>
+
+<script>
+	for (const el of document.querySelectorAll<HTMLElement>("[data-bw-copy]")) {
+		const code = el.querySelector("code")!;
+		const btn = el.querySelector("button")!;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const done = (ok: boolean) => {
+			btn.textContent = ok ? "Copied" : "Select and copy";
+			btn.toggleAttribute("data-done", ok);
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				btn.textContent = "Copy";
+				btn.removeAttribute("data-done");
+			}, 2000);
+		};
+		const fallback = () => {
+			const r = document.createRange();
+			r.selectNodeContents(code);
+			const s = getSelection()!;
+			s.removeAllRanges();
+			s.addRange(r);
+			let ok = false;
+			try {
+				ok = document.execCommand("copy");
+			} catch {}
+			done(ok);
+		};
+		btn.addEventListener("click", () => {
+			if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code.textContent ?? "").then(() => done(true), fallback);
+			else fallback();
+		});
+	}
+</script>

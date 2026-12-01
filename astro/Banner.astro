@@ -1,0 +1,45 @@
+---
+/**
+ * A message about the whole site, under the header (the bundle's Banner). The message is the slot;
+ * an action is a link ({ label, href }). With `id`, a dismissal is remembered in localStorage.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+	role?: "sig" | "attention" | "err";
+	action?: { label: string; href: string };
+	/** false: no close button, for a banner that stays while it is still true. */
+	dismiss?: boolean;
+	id?: string;
+}
+const { role = "sig", action, dismiss = true, id } = Astro.props;
+const icon = role === "sig" ? "info" : "alert";
+---
+
+<div class="bw-banner" data-role={role === "sig" ? undefined : role} data-bw-banner={id ?? ""}>
+	<Icon name={icon} size={16} />
+	<p class="bw-banner__text"><slot />{action && <a href={action.href}>{action.label}</a>}</p>
+	{
+		dismiss && (
+			<button type="button" class="bw-dismiss" aria-label="Dismiss">
+				<Icon name="close" size={16} />
+			</button>
+		)
+	}
+</div>
+
+<script>
+	for (const el of document.querySelectorAll<HTMLElement>("[data-bw-banner]")) {
+		const id = el.dataset.bwBanner;
+		const key = `bw-banner:${id}`;
+		try {
+			if (id && localStorage.getItem(key) === "dismissed") el.remove();
+		} catch {}
+		el.querySelector(".bw-dismiss")?.addEventListener("click", () => {
+			try {
+				if (id) localStorage.setItem(key, "dismissed");
+			} catch {}
+			el.remove();
+		});
+	}
+</script>

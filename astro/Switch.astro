@@ -1,0 +1,27 @@
+---
+/** On or off, taking effect at once (the bundle's Switch). The label is `label` or the slot. */
+interface Props {
+	label?: string;
+	checked?: boolean;
+	name?: string;
+	id?: string;
+	disabled?: boolean;
+	on?: string;
+	off?: string;
+}
+const { label, checked, name, id, disabled, on = "on", off = "off" } = Astro.props;
+---
+
+<label class="bw-switch" data-bw-switch data-on={on} data-off={off}>
+	<input type="checkbox" role="switch" name={name} id={id} checked={checked} disabled={disabled} />
+	<span class="bw-switch__word" aria-hidden="true">{checked ? on : off}</span>
+	<span>{label}<slot /></span>
+</label>
+
+<script>
+	for (const el of document.querySelectorAll<HTMLLabelElement>("[data-bw-switch]")) {
+		const input = el.querySelector("input")!;
+		const word = el.querySelector<HTMLElement>(".bw-switch__word")!;
+		input.addEventListener("change", () => (word.textContent = input.checked ? el.dataset.on! : el.dataset.off!));
+	}
+</script>

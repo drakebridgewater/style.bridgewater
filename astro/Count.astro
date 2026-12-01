@@ -1,0 +1,9 @@
+---
+/** A count in purple mono (the bundle's Count). */
+interface Props {
+	value?: number | string;
+}
+const { value = 0 } = Astro.props;
+---
+
+<span class="bw-count">{String(value)}</span>

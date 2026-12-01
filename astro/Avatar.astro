@@ -1,0 +1,16 @@
+---
+/** A person: a photo or their initials, round and neutral (the bundle's Avatar). */
+interface Props {
+	name?: string;
+	src?: string;
+	size?: "sm" | "lg";
+	title?: false;
+}
+const { name, src, size, title } = Astro.props;
+const w = (name ?? "").trim().split(/\s+/).filter(Boolean);
+const initials = ((w[0] ?? "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase();
+---
+
+<span class="bw-avatar" data-size={size} role="img" aria-label={name} title={title === false ? undefined : name}>
+	{src ? <img src={src} alt="" /> : <span aria-hidden="true">{initials}</span>}
+</span>

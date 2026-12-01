@@ -1,0 +1,83 @@
+---
+/**
+ * Views of the same thing (the bundle's Tabs). Two forms:
+ * - Panels on one page: pass `tabs` with ids and put each panel in a slot named after its id.
+ * - Separate pages: pass `links` ({ label, href, current, count }); they render as a nav list.
+ */
+interface Tab {
+	id: string;
+	label: string;
+	count?: number | string;
+}
+interface Link {
+	label: string;
+	href: string;
+	current?: boolean;
+	count?: number | string;
+}
+interface Props {
+	tabs?: Tab[];
+	links?: Link[];
+	selected?: string;
+	label?: string;
+}
+const { tabs = [], links, selected, label } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+const sel = selected ?? tabs[0]?.id;
+const panels = await Promise.all(tabs.map((t) => (Astro.slots.has(t.id) ? Astro.slots.render(t.id) : Promise.resolve(""))));
+---
+
+{
+	links ? (
+		<nav class="bw-tabs" aria-label={label}>
+			<ul role="list">
+				{links.map((l) => (
+					<li>
+						<a href={l.href} aria-current={l.current ? "page" : undefined}>
+							{l.label}
+							{l.count !== undefined && <span class="bw-tabs__count">{l.count}</span>}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	) : (
+		<div class="bw-tabs-wrap" data-bw-tabs>
+			<div class="bw-tabs" role="tablist" aria-label={label}>
+				{tabs.map((t) => (
+					<button type="button" role="tab" id={`bw-tab-${uid}-${t.id}-t`} aria-controls={`bw-tab-${uid}-${t.id}-p`} aria-selected={t.id === sel ? "true" : "false"} tabindex={t.id === sel ? 0 : -1}>
+						{t.label}
+						{t.count !== undefined && <span class="bw-tabs__count">{t.count}</span>}
+					</button>
+				))}
+			</div>
+			{tabs.map((t, i) => (
+				<div role="tabpanel" id={`bw-tab-${uid}-${t.id}-p`} aria-labelledby={`bw-tab-${uid}-${t.id}-t`} tabindex="0" hidden={t.id !== sel} set:html={panels[i]} />
+			))}
+		</div>
+	)
+}
+
+<script>
+	for (const wrap of document.querySelectorAll<HTMLElement>("[data-bw-tabs]")) {
+		const tabs = [...wrap.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const select = (i: number) => {
+			tabs.forEach((t, j) => {
+				t.setAttribute("aria-selected", String(i === j));
+				t.tabIndex = i === j ? 0 : -1;
+				document.getElementById(t.getAttribute("aria-controls")!)!.hidden = i !== j;
+			});
+		};
+		tabs.forEach((t, i) => t.addEventListener("click", () => select(i)));
+		wrap.querySelector('[role="tablist"]')!.addEventListener("keydown", (e) => {
+			const k = (e as KeyboardEvent).key;
+			const cur = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+			const n = tabs.length;
+			const i = k === "ArrowRight" ? (cur + 1) % n : k === "ArrowLeft" ? (cur - 1 + n) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
+			if (i < 0) return;
+			e.preventDefault();
+			select(i);
+			tabs[i].focus();
+		});
+	}
+</script>

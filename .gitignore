@@ -1,1 +1,6 @@
 .DS_Store
+test/astro/node_modules/
+test/astro/dist/
+test/astro/.astro/
+test/astro/src/bw/
+test/astro/public/brand/

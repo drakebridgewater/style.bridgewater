@@ -1,0 +1,36 @@
+---
+/**
+ * Names an icon-only button on hover or focus (the bundle's Tooltip). Wrap the button:
+ *   <Tooltip label="Restart"><Button icon="restart" iconOnly /></Tooltip>
+ * The label becomes the button's accessible name when it has none. Escape hides it.
+ */
+interface Props {
+	label: string;
+}
+const { label } = Astro.props;
+const id = `bw-tip-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span class="bw-tip" data-bw-tip={id}>
+	<slot />
+	<span class="bw-tip__text" role="tooltip" id={id}>{label}</span>
+</span>
+
+<script>
+	for (const wrap of document.querySelectorAll<HTMLElement>("[data-bw-tip]")) {
+		const tip = wrap.querySelector<HTMLElement>(".bw-tip__text")!;
+		const target = wrap.firstElementChild as HTMLElement | null;
+		if (target && target !== tip) {
+			const own = target.getAttribute("aria-label") || target.textContent?.trim();
+			if (!own) target.setAttribute("aria-labelledby", tip.id);
+			else if (own !== tip.textContent) target.setAttribute("aria-describedby", tip.id);
+			else tip.setAttribute("aria-hidden", "true");
+		}
+		wrap.addEventListener("keydown", (e) => {
+			if (e.key === "Escape") wrap.setAttribute("data-hidden", "");
+		});
+		const reset = () => wrap.removeAttribute("data-hidden");
+		wrap.addEventListener("mouseleave", reset);
+		wrap.addEventListener("focusout", reset);
+	}
+</script>

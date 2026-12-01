@@ -1,0 +1,37 @@
+---
+/** A column of rows separated by hairlines: name, host, count, state (the bundle's Rows). */
+import AppTile from "./AppTile.astro";
+import Count from "./Count.astro";
+import Status from "./Status.astro";
+
+interface Row {
+	name: string;
+	host?: string;
+	state?: "public" | "ok" | "private" | "attention" | "down" | "off";
+	stateLabel?: string;
+	count?: number | string;
+	href?: string;
+	tile?: boolean;
+	icon?: string;
+}
+interface Props {
+	rows: Row[];
+}
+const { rows } = Astro.props;
+---
+
+<ul class="bw-rows">
+	{
+		rows.map((r) => (
+			<li class="bw-row">
+				<div class="bw-row__who">
+					{(r.tile || r.icon) && <AppTile name={r.name} icon={r.icon} />}
+					{r.href ? <a class="bw-row__name" href={r.href}>{r.name}</a> : <span class="bw-row__name">{r.name}</span>}
+				</div>
+				<span class="bw-row__host">{r.host ?? ""}</span>
+				{r.count !== undefined ? <Count value={r.count} /> : <span />}
+				{r.state ? <Status state={r.state} label={r.stateLabel} /> : <span />}
+			</li>
+		))
+	}
+</ul>

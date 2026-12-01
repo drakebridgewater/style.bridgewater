@@ -1,0 +1,31 @@
+---
+/** The mark: Mt. Hood as one line, its summit a solder point (the bundle's Mark). Below 24px it drops to the favicon form. */
+import shapes from "./shapes.json";
+
+interface Props {
+	size?: number;
+	/** Force the simple form (ridge and summit only). Default: simple below 24px. */
+	simple?: boolean;
+	/** Omit for a decorative mark. */
+	title?: string;
+}
+const { size = 32, title } = Astro.props;
+const simple = Astro.props.simple ?? size < 24;
+const m = shapes.mark;
+---
+
+<svg
+	class:list={["bw-mark", simple && "bw-mark--simple"]}
+	viewBox="0 0 64 64"
+	width={size}
+	height={size}
+	focusable="false"
+	role={title ? "img" : undefined}
+	aria-label={title}
+	aria-hidden={title ? undefined : "true"}
+>
+	<path class="bw-mark-ridge" d={m.ridge} />
+	{!simple && <path class="bw-mark-trace" d={m.trace} />}
+	{!simple && m.pads.map(([cx, cy, r]) => <circle class="bw-mark-pad" cx={cx} cy={cy} r={r} />)}
+	<circle class="bw-mark-dot" cx={m.dot[0]} cy={m.dot[1]} r={m.dot[2]} />
+</svg>

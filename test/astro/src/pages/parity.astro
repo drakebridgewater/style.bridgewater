@@ -1,0 +1,104 @@
+---
+import { ThemeScript, Header, Progress, Banner, Notice, State, Tooltip, Meter, DataTable, History, Time, Badge, Avatar, Avatars, Tabs, Breadcrumbs, Switch, CopyField, Button, Field, Panel, Status, Count, Rows, Notifications, Mark, Icon, Wordmark, Skyline, AppTile } from "../bw";
+const now = Date.now();
+const days = Array.from({ length: 10 }, (_, i) => (i === 3 ? { value: "mid" as const, hue: "amber" as const } : i === 7 ? { hue: "err" as const } : "full" as const));
+const cols = [{ key: "name", label: "Service" }, { key: "host", label: "Host", mono: true }, { key: "cpu", label: "CPU", num: true, format: (r: any) => r.cpu.toFixed(1) + "%" }];
+const rows = [{ name: "jellyfin", host: "nas", cpu: 18.4 }, { name: "backup", host: "nas", cpu: 0 }];
+---
+<!doctype html>
+<html lang="en" data-sig="teal">
+<head><meta charset="utf-8"><ThemeScript /><link rel="stylesheet" href="/brand/bridgewater.css"><script is:inline src="/brand/bundle.js"></script><title>Parity</title></head>
+<body>
+<div id="pairs">
+<div data-pair="Header"><Header url="https://nas.bridgewater.digital/services/certs" user="drake" nav={[{ label: "Services", href: "/services", current: true }]} account={{ label: "Drake", name: "Drake Bridgewater", detail: "drake", items: [{ label: "Sign out", href: "/out" }] }} notifications={{ items: [{ text: "backup failed.", state: "err", unread: true }] }} /></div>
+<div data-pair="Banner"><Banner role="attention" action={{ label: "Renew", href: "#" }}>The certificate expires in 6 days.</Banner></div>
+<div data-pair="Notice"><Notice role="err">Restart failed.</Notice></div>
+<div data-pair="StateEmpty"><State title="No backups yet" message="Tonight at 02:00."><Button slot="actions" variant="primary" label="Run backup now" /></State></div>
+<div data-pair="StateLoading"><State kind="loading" message="Checking nas" /></div>
+<div data-pair="Tooltip"><Tooltip label="Restart"><Button icon="restart" iconOnly /></Tooltip></div>
+<div data-pair="Meter"><Meter label="backup" value={84} text="3.4 / 4 TB" /></div>
+<div data-pair="MeterMark"><Meter label="Sick" value={17} max={20} text="17 / 20 d" mark={15} markLabel="15 d planned" note="2 d over plan" /></div>
+<div data-pair="ProgressValue"><Progress label="photos-2026.zip" value={42} text="1.3 / 3.1 GB" /></div>
+<div data-pair="ProgressWaiting"><Progress label="Checking backups" text="waiting" /></div>
+<div data-pair="ProgressFailed"><Progress label="receipts.pdf" value={71} failed /></div>
+<div data-pair="DataTable"><DataTable columns={cols} rows={rows} rowKey="name" current="backup" sort={{ key: "name", dir: "asc" }} /></div>
+<div data-pair="History"><History days={days} label="nas, 10 days" start="10 days ago" summary="8 of 10 up" end="today" /></div>
+<div data-pair="Badge"><Badge label="beta" role="purple" /></div>
+<div data-pair="Avatar"><Avatar name="Drake Bridgewater" size="lg" /></div>
+<div data-pair="Avatars"><Avatars people={[{ name: "Drake Bridgewater" }, { name: "Sam" }, { name: "Alex Lee" }, { name: "Kim" }, { name: "Rae" }]} /></div>
+<div data-pair="Tabs"><Tabs label="Service" tabs={[{ id: "o", label: "Overview" }, { id: "l", label: "Logs", count: 12 }]}><p slot="o">The overview.</p><p slot="l">The logs.</p></Tabs></div>
+<div data-pair="Breadcrumbs"><Breadcrumbs label="Folder" items={[{ label: "media", href: "#" }, { label: "films" }]} /></div>
+<div data-pair="Switch"><Switch label="Nightly backups" checked /></div>
+<div data-pair="CopyField"><CopyField value="nas.bridgewater.digital" /></div>
+<div data-pair="Button"><Button variant="primary" label="Save" /></div>
+<div data-pair="Field"><Field label="Hostname" name="host" value="nas" hint="Lowercase." mono /></div>
+<div data-pair="Panel"><Panel role="amber" title="Heads up"><p>Text.</p></Panel></div>
+<div data-pair="Status"><Status state="down" /></div>
+<div data-pair="Count"><Count value={12} /></div>
+<div data-pair="Rows"><Rows rows={[{ name: "jellyfin", host: "nas", state: "ok", count: 3, tile: true }]} /></div>
+<div data-pair="Notifications"><Notifications items={[{ text: "jellyfin updated.", state: "ok", time: now - 3600e3 }]} /></div>
+<div data-pair="Mark"><Mark size={32} /></div>
+<div data-pair="Icon"><Icon name="bell" /></div>
+<div data-pair="AppTile"><AppTile name="Plants" /></div>
+<div data-pair="Time"><Time date={now - 14 * 60e3} /></div>
+</div>
+<pre id="report"></pre>
+<script is:inline>
+var B = Bridgewater, now = Date.now();
+var days = []; for (var i = 0; i < 10; i++) days.push(i === 3 ? { value: "mid", hue: "amber" } : i === 7 ? { hue: "err" } : "full");
+var js = {
+  Header: () => B.Header({ url: "https://nas.bridgewater.digital/services/certs", user: "drake", apps: false, nav: [{ label: "Services", href: "/services", current: true }], account: { label: "Drake", name: "Drake Bridgewater", detail: "drake", items: [{ label: "Sign out", href: "/out" }] }, notifications: { items: [{ text: "backup failed.", state: "err", unread: true }] } }),
+  Banner: () => B.Banner({ role: "attention", message: "The certificate expires in 6 days.", action: { label: "Renew", href: "#" } }),
+  Notice: () => B.Notice({ role: "err", message: "Restart failed." }),
+  StateEmpty: () => B.State({ title: "No backups yet", message: "Tonight at 02:00.", action: { label: "Run backup now" } }),
+  StateLoading: () => B.State({ kind: "loading", message: "Checking nas" }),
+  Tooltip: () => B.Tooltip({ label: "Restart" }, B.Button({ icon: "restart", iconOnly: true })),
+  Meter: () => B.Meter({ label: "backup", value: 84, text: "3.4 / 4 TB" }),
+  MeterMark: () => B.Meter({ label: "Sick", value: 17, max: 20, text: "17 / 20 d", mark: 15, markLabel: "15 d planned", note: "2 d over plan" }),
+  ProgressValue: () => B.Progress({ label: "photos-2026.zip", value: 42, text: "1.3 / 3.1 GB" }),
+  ProgressWaiting: () => B.Progress({ label: "Checking backups", text: "waiting" }),
+  ProgressFailed: () => B.Progress({ label: "receipts.pdf", value: 71, failed: true }),
+  DataTable: () => B.DataTable({ rowKey: "name", current: "backup", sort: { key: "name", dir: "asc" }, columns: [{ key: "name", label: "Service" }, { key: "host", label: "Host", mono: true }, { key: "cpu", label: "CPU", num: true, render: r => r.cpu.toFixed(1) + "%" }], rows: [{ name: "jellyfin", host: "nas", cpu: 18.4 }, { name: "backup", host: "nas", cpu: 0 }] }),
+  History: () => B.History({ days: days, label: "nas, 10 days", start: "10 days ago", summary: "8 of 10 up", end: "today" }),
+  Badge: () => B.Badge({ label: "beta", role: "purple" }),
+  Avatar: () => B.Avatar({ name: "Drake Bridgewater", size: "lg" }),
+  Avatars: () => B.Avatars({ people: [{ name: "Drake Bridgewater" }, { name: "Sam" }, { name: "Alex Lee" }, { name: "Kim" }, { name: "Rae" }] }),
+  Tabs: () => B.Tabs({ label: "Service", tabs: [{ label: "Overview", panel: (function(){var e=document.createElement("p");e.textContent="The overview.";return e;})() }, { label: "Logs", count: 12, panel: (function(){var e=document.createElement("p");e.textContent="The logs.";return e;})() }] }),
+  Breadcrumbs: () => B.Breadcrumbs({ label: "Folder", items: [{ label: "media", href: "#" }, { label: "films" }] }),
+  Switch: () => B.Switch({ label: "Nightly backups", checked: true }),
+  CopyField: () => B.CopyField({ value: "nas.bridgewater.digital" }),
+  Button: () => B.Button({ variant: "primary", label: "Save" }),
+  Field: () => B.Field({ label: "Hostname", name: "host", value: "nas", hint: "Lowercase.", mono: true }),
+  Panel: () => B.Panel({ role: "amber", title: "Heads up" }, (function(){var p=document.createElement('p');p.textContent='Text.';return p;})()),
+  Status: () => B.Status({ state: "down" }),
+  Count: () => B.Count({ value: 12 }),
+  Rows: () => B.Rows({ rows: [{ name: "jellyfin", host: "nas", state: "ok", count: 3, tile: true }] }),
+  Notifications: () => B.Notifications({ items: [{ text: "jellyfin updated.", state: "ok", time: now - 3600e3 }] }),
+  Mark: () => B.Mark({ size: 32 }),
+  Icon: () => B.Icon({ name: "bell" }),
+  AppTile: () => B.AppTile({ name: "Plants" }),
+  Time: () => B.Time({ date: now - 14 * 60e3 })
+};
+/* Compare structure: element tags, classes (bw- only), and the attributes that carry meaning. */
+var KEEP = ["aria-valuetext", "aria-valuenow", "aria-valuemax", "data-over", "role", "data-role", "data-level", "data-state", "data-value", "data-hue", "data-size", "data-num", "data-mono", "data-current", "data-unread", "data-invalid", "aria-current", "aria-sort", "aria-selected", "aria-hidden", "aria-pressed", "type", "href", "hidden", "data-more"];
+function sig(el, depth) {
+  if (el.nodeType === 3) { var t = el.textContent.replace(/\s+/g, " ").trim(); return t ? "#" + t : ""; }
+  if (el.nodeType !== 1 || el.tagName === "SCRIPT" || el.tagName === "STYLE") return "";
+  /* Known difference: the server can't know the theme, so the Astro toggle carries both icons. */
+  if (el.matches && el.matches(".bw-header__bar > button.bw-themetoggle, .bw-header__bar > button[aria-label*=theme]")) return "themetoggle";
+  var c = [].filter.call(el.classList, x => /^bw-/.test(x)).sort().join(".");
+  var a = KEEP.filter(k => el.hasAttribute(k)).map(k => k + "=" + (k === "href" && !el.getAttribute(k).startsWith("#") ? new URL(el.getAttribute(k), "https://nas.bridgewater.digital/").href : el.getAttribute(k))).join(",");
+  var kids = [].map.call(el.childNodes, n => sig(n, depth + 1)).filter(Boolean);
+  return el.tagName.toLowerCase() + (c ? "." + c : "") + (a ? "[" + a + "]" : "") + (kids.length ? "{" + kids.join(" ") + "}" : "");
+}
+var out = [], pass = 0;
+document.querySelectorAll("[data-pair]").forEach(function (box) {
+  var name = box.dataset.pair, a = [].map.call(box.childNodes, n => sig(n, 0)).filter(Boolean).join(" ");
+  var holder = document.createElement("div"); holder.appendChild(js[name]()); var b = sig(holder.firstChild, 0);
+  if (a === b) { pass++; out.push("ok   " + name); }
+  else { out.push("DIFF " + name + "\n  astro: " + a + "\n  js:    " + b); }
+});
+document.getElementById("report").textContent = pass + " of " + out.length + " match\n" + out.join("\n");
+window.__parity = { pass: pass, total: out.length, report: out };
+</script>
+</body></html>

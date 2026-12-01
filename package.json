@@ -24,6 +24,8 @@
     "./plain.css": "./components/plain.css",
     "./bundle.js": "./components/bundle.js",
     "./theme.js": "./components/theme.js",
+    "./astro": "./astro/index.ts",
+    "./astro/*": "./astro/*",
     "./fonts/*": "./components/fonts/*",
     "./assets/*": "./assets/*",
     "./package.json": "./package.json"
@@ -42,6 +44,7 @@
     "components/index.mjs",
     "components/index.d.mts",
     "components/fonts",
+    "astro",
     "assets",
     "scripts/copy.mjs",
     "CHANGELOG.md"

@@ -12,6 +12,7 @@
 .muted { color: var(--comment); }
 .mono { font-family: var(--font-mono); }
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* Role colors, for words */
 .public { color: var(--green); }
@@ -122,7 +123,7 @@ sup.ref a { font-family: var(--font-mono); font-size: 0.75em; color: var(--purpl
 .notice[data-role="err"] > svg { color: var(--err); }
 
 /* Toast: the same, at the foot of the page, for a few seconds; errors stay until dismissed */
-.toasts { position: fixed; z-index: 60; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: grid; gap: var(--space-2); width: min(420px, calc(100vw - 32px)); }
+.toasts { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--space-5) + var(--bw-toast-offset, 0px)); transform: translateX(-50%); display: grid; gap: var(--space-2); width: min(420px, calc(100vw - 32px)); }
 .toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); min-height: 48px; background: var(--page); border: var(--hairline) solid var(--line-strong); border-left: var(--rule) solid var(--green); border-radius: var(--radius-sm); color: var(--ink); }
 .toast[data-role="err"] { border-left-color: var(--err); }
 .toast__text { flex: 1; min-width: 0; }
@@ -176,12 +177,27 @@ sup.ref a { font-family: var(--font-mono); font-size: 0.75em; color: var(--purpl
 .meter__label { color: var(--ink); min-width: 0; }
 .meter__value { font: var(--type-mono-small); color: var(--comment); white-space: nowrap; }
 .meter__value b { font-weight: 400; color: var(--purple); }
-.meter__bar { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 2px; background: var(--panel); box-shadow: inset 0 0 0 var(--hairline) var(--line-strong); }
-.meter__fill { display: block; height: 100%; background: var(--ink); }
+.meter__bar { grid-column: 1 / -1; height: 8px; position: relative; border-radius: 2px; background: var(--panel); box-shadow: inset 0 0 0 var(--hairline) var(--line-strong); }
+.meter__fill { display: block; height: 100%; border-radius: 2px 0 0 2px; background: var(--ink); }
 .meter[data-level="warn"] .meter__fill { background: var(--amber-text); }
 .meter[data-level="warn"] .meter__value b { color: var(--amber-text); }
 .meter[data-level="err"] .meter__fill { background: var(--err); }
 .meter[data-level="err"] .meter__value b { color: var(--err); }
+/* A target on the bar: an ink tick, outlined in page color so it shows over any fill, named in the key below. */
+.meter__mark { position: absolute; top: -4px; bottom: -4px; width: var(--rule); margin-left: calc(var(--rule) / -2); background: var(--ink); box-shadow: 0 0 0 1.5px var(--page); }
+.meter__key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--type-mono-small); color: var(--comment); }
+.meter__key-mark::before { content: ""; display: inline-block; width: var(--rule); height: 12px; margin-right: var(--space-2); vertical-align: -2px; background: var(--ink); }
+.meter__note[data-over] { color: var(--amber-text); }
+
+/* Progress: work under way, not how full. Thinner than a meter, in sig-bright; slides without a value. */
+.progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+.progress__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.progress__value { font: var(--type-mono-small); color: var(--comment); white-space: nowrap; font-variant-numeric: tabular-nums; font-variant-ligatures: none; }
+.progress__bar { grid-column: 1 / -1; position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.progress__fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--sig-bright); transition: width 0.2s; }
+.progress[data-state="indeterminate"] .progress__fill { width: 30%; animation: bw-slide 1.4s ease-in-out infinite; }
+.progress[data-state="err"] .progress__fill { background: var(--err); }
+.progress[data-state="err"] .progress__value { color: var(--err); }
 
 /* Data table: hairlines, sortable headers, mono numbers on the right, the current row tinted */
 .datatable th { font: var(--type-small); white-space: nowrap; }
@@ -230,9 +246,10 @@ sup.ref a { font-family: var(--font-mono); font-size: 0.75em; color: var(--purpl
 
 /* Tabs: views of the same thing on one page */
 .tabs { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; border-bottom: var(--hairline) solid var(--line); }
-.tabs > button, .tabs > a { appearance: none; margin-bottom: calc(-1 * var(--hairline)); padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--rule) solid transparent; background: none; color: var(--soft); font: var(--type-label); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.tabs > button:hover, .tabs > a:hover { color: var(--ink); }
-.tabs > [aria-selected="true"], .tabs > [aria-current="page"] { color: var(--ink); border-bottom-color: var(--sig); }
+.tabs > ul { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.tabs > button, .tabs > a, .tabs > ul > li > a { appearance: none; margin-bottom: calc(-1 * var(--hairline)); padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--rule) solid transparent; background: none; color: var(--soft); font: var(--type-label); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.tabs > button:hover, .tabs > a:hover, .tabs > ul > li > a:hover { color: var(--ink); }
+.tabs > [aria-selected="true"], .tabs > [aria-current="page"], .tabs > ul > li > [aria-current="page"] { color: var(--ink); border-bottom-color: var(--sig); }
 .tabs__count { margin-left: var(--space-1); font: var(--type-mono-small); color: var(--purple); }
 .tabs ~ [role="tabpanel"] { padding-top: var(--space-4); }
 
@@ -267,6 +284,8 @@ sup.ref a { font-family: var(--font-mono); font-size: 0.75em; color: var(--purpl
 @media (prefers-reduced-motion: reduce) {
   .skeleton > li > i, .waiting::after { animation: none; }
   .switch input::after { transition: none; }
+  .progress[data-state="indeterminate"] .progress__fill { animation: none; width: 100%; opacity: 0.4; }
+  .progress__fill { transition: none; }
 }
 
 /* ---------- type features: last, because each font shorthand above resets them ---------- */

@@ -1,0 +1,20 @@
+---
+import ThemeScript from "../bw/ThemeScript.astro";
+import Header from "../bw/Header.astro";
+import Mark from "../bw/Mark.astro";
+import Skyline from "../bw/Skyline.astro";
+const launcher = { favorites: [{ name: "Plants", url: "#", description: "Watering" }], sections: [{ title: "Home", apps: [{ name: "nas", url: "#", description: "Storage", glyph: "💾" }, { name: "Recipes", url: "#" }] }] };
+const now = Date.now();
+---
+<!doctype html>
+<html lang="en" data-sig="teal">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><ThemeScript /><link rel="stylesheet" href="/brand/bridgewater.css"><title>Astro check</title></head>
+<body class="bw-page">
+<Header url="https://nas.bridgewater.digital/services/certs" user="drake" labels={{ "/services/certs": "certificates" }}
+  nav={[{ label: "Services", href: "/services", current: true }, { label: "More", children: [{ label: "Logs", href: "/logs" }] }]}
+  account={{ label: "Drake", name: "Drake Bridgewater", detail: "drake", items: [{ label: "Settings", href: "/settings" }, { label: "Sign out", href: "/logout" }] }}
+  launcher={launcher}
+  notifications={{ href: "#", items: [{ text: "backup failed on nas.", state: "err", time: now - 14 * 60e3, unread: true }, { text: "jellyfin updated.", state: "ok", time: now - 26 * 3600e3 }] }} />
+<main class="bw-main bw-container" id="main"><div id="out" class="bw-stack"><Mark size={48} title="bridgewater.digital" /><Mark size={16} /></div></main>
+<Skyline />
+</body></html>

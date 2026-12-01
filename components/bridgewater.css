@@ -202,6 +202,13 @@ img { max-width: 100%; }
 .bw-comment { color: var(--comment); }
 .bw-soft { color: var(--soft); }
 .bw-secnum { font: var(--type-prompt); color: var(--purple); margin-right: var(--space-3); }
+/* Role colors for words. Purple counts are .bw-count. */
+.bw-public { color: var(--green); }
+.bw-private { color: var(--teal); }
+.bw-warn { color: var(--amber-text); }
+.bw-err { color: var(--err); }
+/* Read by screen readers, not shown. */
+.bw-visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ---------- strip ---------- */
 .bw-strip { display: block; height: var(--strip-height); background: linear-gradient(90deg, var(--sig-fill), var(--sig-bright)); }
@@ -534,7 +541,7 @@ a.bw-row__name:hover { text-decoration: underline; text-decoration-thickness: va
 .bw-notice[data-role="err"] > svg { color: var(--err); }
 
 /* Toast: the same, at the foot of the page, for a few seconds; errors stay until dismissed */
-.bw-toasts { position: fixed; z-index: 60; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: grid; gap: var(--space-2); width: min(420px, calc(100vw - 32px)); }
+.bw-toasts { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--space-5) + var(--bw-toast-offset, 0px)); transform: translateX(-50%); display: grid; gap: var(--space-2); width: min(420px, calc(100vw - 32px)); }
 .bw-toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); min-height: 48px; background: var(--page); border: var(--hairline) solid var(--line-strong); border-left: var(--rule) solid var(--green); border-radius: var(--radius-sm); color: var(--ink); }
 .bw-toast[data-role="err"] { border-left-color: var(--err); }
 .bw-toast__text { flex: 1; min-width: 0; }
@@ -593,12 +600,27 @@ a.bw-row__name:hover { text-decoration: underline; text-decoration-thickness: va
 .bw-meter__label { color: var(--ink); min-width: 0; }
 .bw-meter__value { font: var(--type-mono-small); color: var(--comment); white-space: nowrap; }
 .bw-meter__value b { font-weight: 400; color: var(--purple); }
-.bw-meter__bar { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 2px; background: var(--panel); box-shadow: inset 0 0 0 var(--hairline) var(--line-strong); }
-.bw-meter__fill { display: block; height: 100%; background: var(--ink); }
+.bw-meter__bar { grid-column: 1 / -1; height: 8px; position: relative; border-radius: 2px; background: var(--panel); box-shadow: inset 0 0 0 var(--hairline) var(--line-strong); }
+.bw-meter__fill { display: block; height: 100%; border-radius: 2px 0 0 2px; background: var(--ink); }
 .bw-meter[data-level="warn"] .bw-meter__fill { background: var(--amber-text); }
 .bw-meter[data-level="warn"] .bw-meter__value b { color: var(--amber-text); }
 .bw-meter[data-level="err"] .bw-meter__fill { background: var(--err); }
 .bw-meter[data-level="err"] .bw-meter__value b { color: var(--err); }
+/* A target on the bar: an ink tick, outlined in page color so it shows over any fill, named in the key below. */
+.bw-meter__mark { position: absolute; top: -4px; bottom: -4px; width: var(--rule); margin-left: calc(var(--rule) / -2); background: var(--ink); box-shadow: 0 0 0 1.5px var(--page); }
+.bw-meter__key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--type-mono-small); color: var(--comment); }
+.bw-meter__key-mark::before { content: ""; display: inline-block; width: var(--rule); height: 12px; margin-right: var(--space-2); vertical-align: -2px; background: var(--ink); }
+.bw-meter__note[data-over] { color: var(--amber-text); }
+
+/* Progress: work under way, not how full. Thinner than a meter, in sig-bright; slides without a value. */
+.bw-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+.bw-progress__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.bw-progress__value { font: var(--type-mono-small); color: var(--comment); white-space: nowrap; font-variant-numeric: tabular-nums; font-variant-ligatures: none; }
+.bw-progress__bar { grid-column: 1 / -1; position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.bw-progress__fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--sig-bright); transition: width 0.2s; }
+.bw-progress[data-state="indeterminate"] .bw-progress__fill { width: 30%; animation: bw-slide 1.4s ease-in-out infinite; }
+.bw-progress[data-state="err"] .bw-progress__fill { background: var(--err); }
+.bw-progress[data-state="err"] .bw-progress__value { color: var(--err); }
 
 /* Data table: hairlines, sortable headers, mono numbers on the right, the current row tinted */
 .bw-datatable th { font: var(--type-small); white-space: nowrap; }
@@ -647,9 +669,10 @@ a.bw-row__name:hover { text-decoration: underline; text-decoration-thickness: va
 
 /* Tabs: views of the same thing on one page */
 .bw-tabs { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; border-bottom: var(--hairline) solid var(--line); }
-.bw-tabs > button, .bw-tabs > a { appearance: none; margin-bottom: calc(-1 * var(--hairline)); padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--rule) solid transparent; background: none; color: var(--soft); font: var(--type-label); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.bw-tabs > button:hover, .bw-tabs > a:hover { color: var(--ink); }
-.bw-tabs > [aria-selected="true"], .bw-tabs > [aria-current="page"] { color: var(--ink); border-bottom-color: var(--sig); }
+.bw-tabs > ul { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.bw-tabs > button, .bw-tabs > a, .bw-tabs > ul > li > a { appearance: none; margin-bottom: calc(-1 * var(--hairline)); padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--rule) solid transparent; background: none; color: var(--soft); font: var(--type-label); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.bw-tabs > button:hover, .bw-tabs > a:hover, .bw-tabs > ul > li > a:hover { color: var(--ink); }
+.bw-tabs > [aria-selected="true"], .bw-tabs > [aria-current="page"], .bw-tabs > ul > li > [aria-current="page"] { color: var(--ink); border-bottom-color: var(--sig); }
 .bw-tabs__count { margin-left: var(--space-1); font: var(--type-mono-small); color: var(--purple); }
 .bw-tabs ~ [role="tabpanel"] { padding-top: var(--space-4); }
 
@@ -682,10 +705,13 @@ a.bw-row__name:hover { text-decoration: underline; text-decoration-thickness: va
 .bw-skip:focus { transform: none; }
 
 @keyframes bw-wait { 50% { background: var(--line); } }
+@keyframes bw-slide { 0% { left: -30%; } 100% { left: 100%; } }
 @keyframes bw-waiting { 0% { clip-path: inset(0 100% 0 0); } 25% { clip-path: inset(0 66% 0 0); } 50% { clip-path: inset(0 33% 0 0); } 75% { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) {
   .bw-skeleton > li > i, .bw-waiting::after { animation: none; }
   .bw-switch input::after { transition: none; }
+  .bw-progress[data-state="indeterminate"] .bw-progress__fill { animation: none; width: 100%; opacity: 0.4; }
+  .bw-progress__fill { transition: none; }
 }
 
 /* ---------- type features: last, because each font shorthand above resets them ---------- */
