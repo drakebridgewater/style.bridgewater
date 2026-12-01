@@ -1,6 +1,6 @@
 {
   "name": "@drakebridgewater/style",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "The shared look of every *.bridgewater.digital site: color tokens, base styles, components, logos and icons.",
   "private": true,
   "license": "UNLICENSED",
